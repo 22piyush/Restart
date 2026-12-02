@@ -1,0 +1,613 @@
+
+## What is React? Describe the benefits of React
+====================================================
+-React is a JavaScript library for building user interfaces.
+-It is an open-source, component based library. 
+-It is created & maintained by Facebook.
+-React is used to build single page applications.
+-React allows us to create reusable UI components.
+-ReactJS uses virtual DOM based mechanism to fill in data (views) in HTML DOM. 
+
+Key features include:
+----------------------
+-Component-based architecture: Developers can break the UI into small, reusable
+components.
+-Virtual DOM: React updates the UI efficiently by calculating differences between
+the new and old DOM trees.
+-Declarative UI: You describe how the UI should look for any given state, and React
+manages the rendering.
+-One-way data binding: Data flows from parent to child components, making state
+management predictable.
+-JSX syntax: Allows mixing HTML and JavaScript, making component structure
+more readable.
+
+
+
+## What is the difference between React Node, React Element, and a React Component?
+====================================================================================
+-A React Node is anything that can be rendered, such as a React element, string, number, array, or null .
+-A React Element is an immutable object that describes what should appear in theUI. It’s created using JSX or React.createElement() .
+-A React Component is a function or class that returns a React element and encapsulates logic and UI behavior.
+
+
+
+## Explain Library and Framework
+==================================
+Library:
+----------
+-A library is a collection of pre-written code that helps developers perform specific tasks without writing everything from scratch.
+-In a library, we are in control of the application flow. We decide when and where to use the library.
+-Example: React.js is a JavaScript library used to build user interfaces. It provides reusable components and helps manage UI rendering.
+
+Framework:
+-----------
+-A framework provides a complete structure and predefined rules for developing an application.
+-In a framework, the framework controls the application flow. We write our code according to the framework's structure, and the framework decides when to execute our code.
+-Example: Angular is a framework that provides built-in features like routing, dependency injection, forms, HTTP services, and more.
+
+
+
+
+DOM (Document Object Model)
+==========================
+-DOM is a tree-like structure representing the HTML of a web page
+-Allows JavaScript to interact with and modify the page's content, structure, and style.
+
+
+
+## What is JSX and how does it work?
+=====================================
+-JSX (JavaScript XML) is a syntax extension that allows writing HTML-like code inside JavaScript. It makes defining UI structures more intuitive.
+-JSX is not understood by browsers directly, so tools like Babel transpile it into React.createElement() calls.
+
+
+
+## What is the difference between state and props in React?
+==============================================================
+
+		Props        		  vs 					State
+=======================================================================
+1. Props are immutable.					1. State is mutable/modifiable.
+2. pass data from parent component 		2. contains own data & changes over time
+   to child component
+3. communicate between components		3. rendering dynamic changes
+4. props - Functional Comp				4. useState()      - Functional Comp
+   this.props - class comp		  		   this.state={}   - Class Comp
+
+
+
+## What is the purpose of the key prop in React?
+=================================================
+The key prop helps React uniquely identify elements in a list. It optimizes rendering by tracking which items changed, were added, or removed.
+
+
+
+##  What are the benefits of using hooks in React?
+====================================================
+-Simpler code: Eliminates the need for class components and lifecycle methods.
+-Reusable logic: Custom hooks allow encapsulating stateful logic.
+-Better readability: Clear separation of state and effects.
+-Functional approach: Encourages a functional programming style, making code easier to test and maintain.
+
+What are the rules of React hooks?
+-----------------------------------
+-Call hooks at the top level: Don’t call inside loops, conditions, or nested functions.
+-Call hooks only in React functions: Functional components or custom hooks.
+-Custom hooks must start with “use”: Helps React identify hook calls.
+
+
+
+## What is the difference between React? useEffect and useLayoutEffect in React?
+==============================================================================
+-useEffect                                           -useLayoutEffect
+-Runs after the browser has painted the UI           -Runs after DOM updates but before paint
+-Data fetching, subscriptions, event listeners       -Measuring or synchronizing DOM elements before user sees it
+-Doesn’t block rendering                             -Blocks rendering until executed
+
+
+
+## What is useEffect
+======================
+-useEffect serves the same purpose as componentDidMount, componentDidUpdate, and componentWillUnmount.
+-pass a callBack Function as 1st arguement & an empty array as a second argument to useEffect().
+-array contains so called dependencies for useEffect, that is, variables on which useEffect depends on to re-run.
+-When the array is empty, the effect runs only once.
+-If 2nd arguement is present, effect will only activate if the values in the list change.
+-you cannot return a Promise from useEffect.
+
+
+
+##  What is the useRef hook in React and when should it be used?
+==================================================================
+-useRef creates a persistent reference that doesn’t cause rerenders when updated. It’s commonly used to access DOM elements or keep mutable state across renders.
+
+When to use:
+---------------
+-Manipulating DOM directly (focus, scroll, measurements).
+-Storing mutable values that should not cause rerenders.
+-Keeping references to timers, WebSocket connections, or subscriptions.
+
+Mistakes to avoid:
+-------------------
+-Using useRef for state that should trigger UI updates use useState instead.
+-Forgetting that useRef does not cause rerenders when its value changes.
+-Overusing refs instead of proper state management.
+
+
+
+## What is the difference between controlled and uncontrolled React Components?
+================================================================================
+
+-Uncontrolled inputs are like traditional HTML form inputs.
+-Form data is handled by the DOM itself.
+-They remember what we typed. we can then get their value using a ref.
+-To write an uncontrolled component, instead of writing an event handler for every state update, you can use a ref to get form values from the DOM.
+-you have to ‘pull’ the value from the field when you need it.(ex:-form submit)
+-there is no updating of any state when you change the input-box value.
+-Let React to specify the initial value, but leave subsequent updates uncontrolled.
+-To handle this case, you can specify a 'defaultValue' attribute instead of value.
+
+
+-Controlled form components are defined with a value property. 
+-value of controlled input is managed by React, 
+-With a controlled component, the input’s value is always driven by the React state.
+-component state and the input value is in sync at all the times.
+
+
+
+## What is the useCallback hook in React and when should it be used?
+======================================================================
+useCallback memoizes functions so that they are only recreated when dependencies change. It’s a performance optimization that prevents unnecessary rerenders,especially in child components.
+
+Functions in JavaScript are recreated every time a component rerenders. If a function is passed as a prop to a child, the child may rerender unnecessarily. useCallback ensures that the function reference stays stable unless its dependencies change.
+
+Explain:-
+----------
+import React, { useState, useCallback } from 'react';
+function Parent() {
+   const [count, setCount] = useState(0);
+   const increment = useCallback(() => {
+      setCount(c => c + 1);
+   }, []);
+   return <Child onIncrement={increment} />;
+}
+
+function Child({ onIncrement }) {
+   console.log("Child rendered");
+   return <button onClick={onIncrement}>Increment</button>;
+}
+In this example, Child will not rerender unnecessarily because the increment function is memoized.
+
+
+When to use:
+--------------
+-Passing callbacks to optimized child components.
+-Avoiding function recreation when dependencies are unchanged.
+-Managing expensive event handlers.
+
+
+Mistakes to avoid:
+--------------------
+-Using useCallback indiscriminately it adds overhead and complexity without real  benefits in simpler cases.
+-Forgetting to include dependencies, leading to stale references.
+-Overusing memoization without profiling.
+
+
+
+## What is the useMemo hook in React and when should it be used?
+==================================================================
+useMemo is a React hook that memoizes the result of a function so that it is only recalculated when its dependencies change. This helps avoid expensive computations
+on every render and improves performance.
+
+Explanation:
+-------------
+In React, computations or derived state that rely on props or state might be expensive. Without memoization, these computations would run every time the component rerenders. useMemo caches the result and recalculates only when dependencies change.
+
+
+import React, { useState, useMemo } from "react";
+
+function App() {
+  const [number, setNumber] = useState(1000000000);
+  const [count, setCount] = useState(0);
+
+  // Expensive calculation
+   const expensiveCalculation = (num) => {
+      console.log("Expensive calculation running...");
+
+      let sum = 0;
+
+      for (let i = 1; i <= num; i++) {
+         sum += i;
+      }
+
+      return sum;
+   };
+
+  // useMemo caches the calculated result
+  const result = useMemo(() => {
+    return expensiveCalculation(number);
+  }, [number]);
+
+   return (
+      <div>
+         <h2>Expensive Calculation Example</h2>
+
+         <h3>Result: {result}</h3>
+
+         <button onClick={() => setCount(count + 1)}>
+         Increase Count: {count}
+         </button>
+
+         <button onClick={() => setNumber(number + 1)}>
+         Change Number
+         </button>
+      </div>
+   );
+}
+export default App;
+
+When to use:
+-------------
+-Avoid expensive computations on every render.
+-Memoize derived data from props or state.
+-Improve performance in large component trees.
+
+Mistakes to avoid:
+-------------------
+-Overusing useMemo for trivial computations where caching overhead outweighs the benefits.
+-Not specifying the correct dependencies, which can lead to stale or incorrect results.
+-Assuming useMemo always improves performance without profiling.
+
+Best practices:
+----------------
+-Use it when you have expensive computations.
+-Always include all dependencies that affect the computation.
+-Profile performance to justify memoization.
+
+
+##  What is the useReducer hook in React and when should it be used?
+=====================================================================
+useReducer is a hook that manages complex state logic by using a reducer function. It’s an alternative to useState , suitable when state has multiple sub-values or when the next state depends on the previous state.
+
+Explanation:
+-------------
+A reducer is a function that takes the current state and an action, and returns a new
+state. useReducer provides a more structured way of updating state, especially when state transitions are complex or require multiple branches of logic.
+
+When to use:
+--------------
+-When state is an object with multiple properties.
+-When state updates depend on the current state.
+-When managing forms, complex UI interactions, or nested state.
+
+Mistakes to avoid:
+-------------------
+-Using it when useState is sufficient, adding unnecessary complexity.
+-Forgetting to handle unknown actions, which may cause errors.
+-Not memoizing the reducer function when needed.
+
+
+## What is the useId hook in React and when should it be used?
+================================================================
+useId generates unique IDs that are stable across server and client renders. It is particularly useful for linking form elements, labels, and other accessibility-related attributes.
+
+Explanation:
+-------------
+Generating unique IDs is important to prevent clashes when rendering forms or components multiple times. useId ensures IDs are unique even when server-side rendering (SSR) is used, which helps with hydration and accessibility.
+
+import React, { useId } from 'react';
+function LoginForm() {
+   const id = useId();
+   return (
+      <form>
+      <label htmlFor={id}>Username:</label>
+      <input id={id} type="text" />
+      </form>
+   );
+}
+
+
+## What does re-rendering mean in React?
+==========================================
+Re-rendering refers to the process where React updates a component’s output based on changes in its state or props. React recalculates the virtual DOM and updates the actual DOM to reflect those changes.
+
+Explanation:
+-------------
+Whenever a component’s state or props change, React schedules a rerender. It creates a new virtual DOM tree, compares it to the previous one using the reconciliation process, and applies only the differences to the real DOM.
+
+
+
+## What are React Fragments used for?
+=======================================
+React Fragments allow you to group multiple elements without adding extra nodes to
+the DOM. It’s useful when you want to return multiple elements from a component
+without introducing unnecessary wrappers.
+
+Explanation:
+------------
+Normally, JSX requires a single parent element. React Fragments let you group elements without rendering extra DOM nodes, which can interfere with layout or styling.
+
+
+## What is forwardRef() in React used for?
+============================================
+forwardRef() is a React API that allows a component to forward its ref to one of its child components. This is useful when the parent component needs direct access to a DOM element or a child component’s instance.
+
+Explanation:
+-------------
+Normally, refs are used to directly access DOM elements or components. However, when you wrap a component, its ref doesn’t automatically get passed down. forwardRef() lets you explicitly forward the ref to a specific child, enabling scenarios like focusing inputs or managing animations.
+
+import React, { forwardRef, useRef } from 'react';
+
+const CustomInput = forwardRef((props, ref) => {
+   return <input ref={ref} {...props} />;
+});
+function App() {
+   const inputRef = useRef();
+   const focusInput = () => {
+      inputRef.current.focus();
+   };
+}
+return (
+   <div>
+      <CustomInput ref={inputRef} placeholder="Type here" />
+      <button onClick={focusInput}>Focus Input</button>
+   </div>
+);
+export default App;
+
+When to use:
+-------------
+-When you need to expose a DOM element or instance to a parent component.
+-For building reusable input components that need focus or selection management.
+-When integrating with third-party libraries that require direct DOM manipulation.
+
+
+
+## How do you reset a component’s state in React?
+==================================================
+import React, { useState } from 'react';
+const initialState = { name: '', email: '' };
+function Form() {
+   const [formData, setFormData] = useState(initialState);
+   const handleReset = () => {
+      setFormData(initialState);
+   };
+   return (
+      <div>
+         <input
+            value={formData.name}
+            onChange={(e) => setFormData({ ...formData, 
+            name: e.target.value })}
+            placeholder="Name"
+         />
+         <input
+            value={formData.email}
+            onChange={(e) => setFormData({ ...formData, 
+            email: e.target.value })}
+            placeholder="Email"
+         />
+         <button onClick={handleReset}>Reset</button>
+      </div>
+   );
+}
+export default Form;
+
+
+
+## Why does React recommend against mutating state?
+=====================================================
+React’s rendering system relies on detecting changes in state. If state is mutated directly,
+React may not detect changes, causing rendering bugs and stale UI.
+
+Explanation:
+-------------
+React uses shallow comparison to determine if state or props have changed. When you mutate state directly, you don’t create a new reference, so React may not rerender the component even though data has changed.
+
+Example of incorrect approach:
+-------------------------------
+const [items, setItems] = useState([1, 2, 3]);
+function addItem() {
+   items.push(4); // Direct mutation!
+   setItems(items); // React might not rerender
+}
+
+Correct approach:
+------------------
+function addItem() {
+   setItems(prevItems => [...prevItems, 4]); // Create new array
+}
+
+
+
+## What are Error Boundaries
+==============================
+-A JavaScript error in a part of the UI shouldn’t break the whole application. 
+ To solve this problem, React 16 introduced a new concept  “error boundary”
+-Error boundaries are React components that catch JavaScript errors anywhere in their child component tree, log those errors, and display a fallback UI instead of the component tree that crashed.
+-Error boundaries do not catch errors for below things:
+	Event handlers 
+	Asynchronous code (e.g. setTimeout or requestAnimationFrame callbacks)
+	Server side rendering
+	Errors thrown in the error boundary itself (rather than its children)
+-Error Boundary is supported only in class components , not in functional components.
+-A class component becomes an error boundary if it defines componentDidCatch().
+-Error boundaries work like a JavaScript catch {} block, but for components.
+-Error boundaries only catch errors in the components below them in the tree. 
+ An error boundary can’t catch an error within itself.
+-We can use static getDerivedStateFromError() to render a fallback UI when an error has been thrown, and can use componentDidCatch() to log error information.
+
+
+
+##  Explain what React hydration is
+=====================================
+
+Hydration is the process where a server-rendered HTML page is “wired up” with JavaScript to make it interactive on the client side.
+
+Explanation:
+-------------
+When you use Server-Side Rendering (SSR), the server sends a fully rendered HTML
+page to the browser. This improves load time and SEO. However, the HTML alone isn’t
+interactive event listeners and state management need to be attached once the
+JavaScript code is loaded on the client. This process of attaching event handlers and
+initializing state without replacing the existing markup is called hydration.
+
+How it works:
+--------------
+1. Server renders the page and sends HTML.
+2. The browser loads the HTML and displays it.
+3. React runs on the client, finds the matching DOM structure, and attaches event
+listeners without re-rendering
+
+// pages/index.js
+function Home() {
+   const [count, setCount] = useState(0);
+   return (
+      <div>
+         <h1>Welcome</h1>
+            <button onClick={() => setCount(count + 1)}>Count: {count}
+         </button>
+      </div>
+   );
+}
+export default Home;
+
+This page can be server-rendered by Next.js and hydrated on the client to become
+interactive.
+
+When hydration is important:
+-----------------------------
+-SEO-focused websites that benefit from server rendering.
+-Apps where fast initial load is critical.
+-Complex UIs that need both pre-rendered content and interactivity.
+
+
+
+## What is React Portals
+==========================
+-Portals provide a way to render components outside the main DOM tree.
+-Normally, React Components render inside #root DOM Node. ex: <div id="root"></div>
+-With Portals, we can render components outside of it(#root) , but still react capabilities can be used (props,state,context etc)
+-Poratls can be used for Modals, Tooltips, Dropdowns, Toasts/Notifications
+
+-createPortal() 
+ createPortal(children, domNode, key?)
+ 
+import { createPortal } from 'react-dom';
+<div>
+  <p>This child is placed in the parent div.</p>
+  {createPortal(
+    <p>This child is placed in the document body.</p>,
+    document.body
+  )}
+</div>
+
+
+
+## What is React.StrictMode
+=============================
+-StrictMode is a tool for highlighting potential problems in a react application.
+-It activates additional checks and warnings for its descendants(child elements).
+-Strict mode checks are run in development mode only,they do not impact the production build.
+-Strict Mode helps with the below things:
+	Identifying components with unsafe lifecycles (componentWillMount)
+	Warning about legacy string ref API usage
+	Warning about deprecated findDOMNode() usage
+	Detecting unexpected side effects
+	Detecting legacy context API
+-ex: import React, { StrictMode } from "react";
+     <StrictMode>
+		<App />
+     </StrictMode>
+Note: StrictMode renders components twice (on dev but not production) in order to
+      detect any problems with our code and warn us about them.
+
+
+
+## How do you localize React applications?
+============================================
+Localization is the process of adapting an application’s content for different languages and regions, making it accessible to a broader audience.
+
+Explanation:
+-------------
+Localization involves providing translations, date/time formats, number formats, and culturally appropriate content. In React, libraries like react-i18next and react-intl make it easier to manage translations and switch languages dynamically.
+
+Steps to localize an app:
+--------------------------
+1. Create translation files for different languages.
+2. Use an i18n library to load and switch translations.
+3. Replace static text with translatable keys.
+
+
+Example using react-i18next:
+-----------------------------
+
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+i18n.use(initReactI18next).init({
+   resources: {
+      en: {
+         translation: {
+            welcome_message: "Welcome!",
+         },
+      },
+      fr: {
+         translation: {
+            welcome_message: "Bienvenue!",
+         },
+      },
+   },
+   lng: "en",
+   fallbackLng: "en",
+});
+
+// Component
+import { useTranslation } from 'react-i18next';
+function MyComponent() {
+   const { t } = useTranslation();
+   return <p>{t('welcome_message')}</p>;
+}
+
+
+
+## What is Web Browser Workflow
+=================================
+HTML --> CSS --> Layout --> Paint --> Composite
+
+-HTML Parsing -> DOM Tree
+. Browser Read HTML 
+. Convert into DOM Tree
+
+-CSS Parsing -> CSSOM Tree
+. Browser read CSS
+. Creates CSSOM (CSS Object Model)
+ 
+-Render Tree (DOM + CSSOM)
+. DOM + CSSOM are combined
+. only visible element are included
+
+-Layout
+Browser Calculate : position , size, box model
+
+-Paint
+Browser fills pixels, colors, borders, shadows, text.
+convert layout into actual pixels
+
+-Composite
+. Layers are combined and sent to GPU (Graphics Process Unit) then final screen rendering happens.
+. Browser draw each layer seperately then combine them into final screen.
+. Not everything is draw together some elements are promoted to seperate layers to improve performance.
+i.e  the animation are work smooth, when we change css no need to recalculate layout, no repaint, browser doesnt repaint everything it just composite layers.
+
+
+
+
+## What is Named Export vs Default Export
+===========================================
+-Only one default export is allowed per file,where as multiple named exports are allowed per file.
+-Named exports are useful to export several values. 
+-A default export can be a function, a class, an object(cann't be variables). 
+ This value is to be considered as the “main” exported value since it will be the simplest to import
+-The name of imported module has to be the same as the name of the exported module for named exports.
+-The naming of import is completely independent in default export and we can use any name we like.
+ex: import MyReact, { MyComponent } from "react";
+           correct    wrong-namedExport
