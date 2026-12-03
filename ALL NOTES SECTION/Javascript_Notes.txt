@@ -1385,9 +1385,11 @@ Here:
 
 # CALLBACK FUNCTION
 --------------------
-
-A callback function is a function that is passed as an argument
-to another function, and the receiving function calls it.
+A callback function is a function passed as an argument to another function, which is
+then invoked inside the outer function to complete some kind of routine or action. In
+asynchronous operations, callbacks are used to handle tasks that take time to complete,
+such as network requests or file I/O, without blocking the execution of the rest of the
+code. For example:
 
 Example:
 
@@ -2022,6 +2024,7 @@ user2.greet();
 ------------------
 -Prevents adding, deleting, or modifying properties.
 -This alos used for Immutable Shallow object only.
+-Immutable Object
 
 const user = {
     name: "Piyush"
@@ -2055,6 +2058,50 @@ console.log(user.name);
 
 IMP:- Check Only Shallow Object, if Object is nested then this method Rules not applied.
 
+
+## What is the event loop in JavaScript runtimes?
+===================================================
+JavaScript is single-threaded, which means it can execute one task at a time using the Call Stack.
+
+But JavaScript also handles asynchronous operations like API calls, setTimeout, and events without blocking the main thread. This is possible because of the Event Loop.
+
+How does it work?
+------------------
+1. Call Stack: Executes synchronous code first.
+2. Web APIs: Handle asynchronous operations like setTimeout and API calls in the background.
+3. Queues: When async operations complete, their callbacks go into two queues:
+   - Microtask Queue: Promises (then, catch, finally), queueMicrotask.
+   - Macrotask Queue: setTimeout, setInterval, DOM events.
+4. Event Loop: Checks whether the Call Stack is empty.
+   - First, it executes all Microtasks.
+   - Then, it executes one Macrotask.
+   - After that, it checks the Microtask Queue again.
+
+
+Why?
+-----
+- Synchronous code runs first (Start, End).
+- Promise callback runs next (Microtask).
+- setTimeout callback runs after that (Macrotask).
+
+
+
+## Explain the difference between synchronous and asynchronous functions in JavaScript
+========================================================================================
+In JavaScript, synchronous and asynchronous code describe how code gets executed.
+- Synchronous Code: Executes one statement at a time. The next statement waits until the current statement finishes executing.
+- Asynchronous Code: Allows certain time-consuming operations to complete later without blocking the execution of the remaining synchronous code.
+In simple words:
+- Synchronous = One task at a time, step by step.
+- Asynchronous = Start a task and continue executing other code while waiting for that task to complete
+
+==> Is JavaScript synchronous or asynchronous?
+--------------------------------------------
+JavaScript is a synchronous, single-threaded programming language, which means it executes one task at a time, line by line, in a specific order.
+
+However, JavaScript also supports asynchronous operations using mechanisms like callbacks, Promises, and async/await.
+
+For example, when we make an API call, JavaScript doesn't block the execution of the remaining code while waiting for the API response. It handles asynchronous operations using the Event Loop, Callback Queue, and Microtask Queue.
 
 
 
@@ -2264,13 +2311,7 @@ In JavaScript, we handle errors in Async/Await using the try...catch block.
 - finally: Executes whether an error occurs or not.
 
 
-## What is the difference between synchronous and asynchronous code?
-In JavaScript, synchronous and asynchronous code describe how code gets executed.
-- Synchronous Code: Executes one statement at a time. The next statement waits until the current statement finishes executing.
-- Asynchronous Code: Allows certain time-consuming operations to complete later without blocking the execution of the remaining synchronous code.
-In simple words:
-- Synchronous = One task at a time, step by step.
-- Asynchronous = Start a task and continue executing other code while waiting for that task to complete
+
 
 
 
@@ -2298,12 +2339,7 @@ Primitive types store individual values. When we assign a primitive variable to 
 
 Reference types are objects such as arrays, objects, and functions. When we assign one reference variable to another, the reference is copied, so both variables point to the same object in memory. Changes to the shared object are visible through both variables.
 
-## Is JavaScript synchronous or asynchronous?
-JavaScript is a synchronous, single-threaded programming language, which means it executes one task at a time, line by line, in a specific order.
 
-However, JavaScript also supports asynchronous operations using mechanisms like callbacks, Promises, and async/await.
-
-For example, when we make an API call, JavaScript doesn't block the execution of the remaining code while waiting for the API response. It handles asynchronous operations using the Event Loop, Callback Queue, and Microtask Queue.
 
 
 ## 1. What is a Closure in JavaScript?

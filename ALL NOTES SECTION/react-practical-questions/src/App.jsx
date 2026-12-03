@@ -1,5 +1,15 @@
+import { useState } from "react";
+
 function App() {
-  return <div>App</div>;
+
+  
+
+  return (
+    <div>
+      <h1>Input Password</h1>
+      
+    </div>
+  );
 }
 
 export default App;

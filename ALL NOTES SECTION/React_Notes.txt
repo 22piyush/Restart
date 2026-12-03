@@ -8,6 +8,7 @@
 -React allows us to create reusable UI components.
 -ReactJS uses virtual DOM based mechanism to fill in data (views) in HTML DOM. 
 
+
 Key features include:
 ----------------------
 -Component-based architecture: Developers can break the UI into small, reusable
@@ -152,6 +153,19 @@ Mistakes to avoid:
 -value of controlled input is managed by React, 
 -With a controlled component, the input’s value is always driven by the React state.
 -component state and the input value is in sync at all the times.
+
+Controlled components have their state managed by React, while uncontrolled components manage their own state internally.
+
+Explanation:
+-------------
+-Controlled components: The value of the input is controlled via React’s state. The component’s data is always in sync with the state.
+-Uncontrolled components: The input’s value is handled by the DOM itself, and React accesses it using refs when needed.
+
+When to use:
+--------------
+-Controlled: When you need to validate input, manage forms, or synchronize state.
+-Uncontrolled: When simple forms or quick prototypes don’t need state syncing.
+
 
 
 
@@ -600,7 +614,6 @@ i.e  the animation are work smooth, when we change css no need to recalculate la
 
 
 
-
 ## What is Named Export vs Default Export
 ===========================================
 -Only one default export is allowed per file,where as multiple named exports are allowed per file.
@@ -611,3 +624,291 @@ i.e  the animation are work smooth, when we change css no need to recalculate la
 -The naming of import is completely independent in default export and we can use any name we like.
 ex: import MyReact, { MyComponent } from "react";
            correct    wrong-namedExport
+
+
+
+##  What is code splitting in a React application?
+===================================================
+-Code splitting is a technique that helps improve performance by breaking the application’s code into smaller chunks and loading them on demand.
+-In large React applications, bundling everything into one file can slow down the initial load time. 
+-Code splitting allows you to split your code at logical points (such as routes or components) so that only the necessary code is loaded when required.
+-React provides built-in support for code splitting through React.lazy() and Suspense , allowing developers to load components asynchronously.
+
+Examples:
+----------
+import React, { Suspense, lazy } from 'react';
+const LazyComponent = lazy(() => import('./LazyComponent'));
+function App() {
+   return (
+      <div>
+         <h1>Main App</h1>
+         <Suspense fallback={<div>Loading...</div>}>
+         <LazyComponent />
+         </Suspense>
+      </div>
+   );
+}
+export default App;
+
+
+
+## How would one optimize the performance of React contexts to reduce rerenders?
+=================================================================================
+-Optimizing React context involves ensuring that only the necessary components re render when context values change.
+-React’s context API provides a way to pass data through the component tree without
+prop drilling. However, when context values change, all components that consume the
+context re-render by default, even if they don’t use the changed part of the context.
+-Optimizing context ensures better performance by minimizing unnecessary re-renders.
+
+Techniques to optimize:
+------------------------
+1. Memoize context values:
+Use useMemo to prevent context values from changing unnecessarily.
+const value = useMemo(() => ({ state, dispatch }), [state, dispatch]);
+
+2. Split contexts:
+Create separate contexts for unrelated state slices.
+
+3. Use selectors:
+Libraries like use-context-selector allow consumers to only listen to specific parts of the context
+
+Example:
+---------
+const AppContext = React.createContext();
+function AppProvider({ children }) {
+   const [count, setCount] = useState(0);
+   const value = useMemo(() => ({ count, setCount }), [count]);
+   return (
+      <AppContext.Provider value={value}>
+         {children}
+      </AppContext.Provider>
+   );
+}
+
+
+
+## What are higher order components in React?
+===============================================
+-A higher-order component (HOC) is a technique in React for re-using component logic.
+-To Share Common Functionalities accross components without repeating the code.
+-Higher order Component takes one or more components as arguments, and return a new upgraded component.
+  newComponent = higherOrderComponent( originalComponent )
+-Higher order components are JavaScript functions used for adding additional functionalities to the existing component.
+-These functions are pure, which means they are receiving data and returning values according to that data. 
+-Authentication,Logging,Styling and Theming
+-the effect written inside HOC runs only when props change, if a component(Counter) updates its own state(count) without any changes in props, the effect won't run.
+
+use cases:
+-Infinite scroll in three different views, all having different data.
+-Components using data from third party subscription.
+-Components that need logged in user data.
+-Showing multiple lists(e.g. Users, Locations) with search feature.
+
+Example:
+----------
+const withLogger = (WrappedComponent) => {
+return (props) => {
+   console.log('Rendering with props:', props);
+      return <WrappedComponent {...props} />;
+   };
+};
+const Hello = ({ name }) => <div>Hello, {name}!</div>;
+const HelloWithLogger = withLogger(Hello);
+
+
+## What is the Flux pattern and what are its benefits?
+========================================================
+- Flux is an architectural pattern for managing application state with a unidirectional data flow.
+
+Explanation:
+-------------
+In traditional applications, data can flow in multiple directions, making it hard to track state changes. Flux enforces a single direction for data flow, making state management predictable and easier to debug.
+
+Core components:
+------------------
+1. Dispatcher: Sends actions to stores.
+2. Stores: Hold application state and logic.
+3. Actions: Define events that change the state.
+4. Views (Components): React to changes in stores and update the UI.
+
+Data flow sequence:
+--------------------
+1. User triggers an event.
+2. An action is created and dispatched.
+3. Stores update based on the action.
+4. Views re-render with updated state.
+
+
+## Explain one-way data flow of React and its benefits
+========================================================
+One-way data flow means that data flows from parent components down to child components, making state management more predictable.
+
+Explanation:
+--------------
+In React, data flows in a single direction—from parent components to child components
+via props. This ensures that data dependencies are clear and that child components
+cannot directly modify data owned by parent components.
+
+How it works:
+--------------
+-Parent defines state and passes it to children.
+-Children render UI based on props.
+-Children communicate changes via callbacks passed from the parent.
+
+
+ ## Explain server-side rendering of React applications and its benefits
+ ==========================================================================
+Server-side rendering (SSR) refers to rendering React components on the server and sending fully rendered HTML to the client.
+
+Explanation:
+-------------
+-Normally, React applications are client-rendered, where JavaScript loads and renders the UI after the page has loaded. With SSR, the server pre-renders the page into HTML, improving performance and SEO. 
+
+-After the initial HTML is sent to the browser, React takes over with hydration, attaching event listeners and enabling interactivity.
+
+Benefits:
+---------
+1. Improved SEO: Search engines can index content from the initial HTML.
+2. Faster load times: Users see content faster since it’s rendered on the server.
+3. Better performance on slow devices: Less JavaScript processing is required on the client.
+
+How SSR works:
+---------------
+1. Server renders components into static HTML.
+2. HTML is sent to the client.
+3. React hydrates the page, making it interactive.
+
+
+## Explain static generation of React applications and its benefits.
+======================================================================
+Static generation refers to pre-rendering pages at build time rather than on each request, delivering optimized HTML files.
+
+Explanation:
+-------------
+-Static generation builds the pages ahead of time into HTML files that can be served
+quickly, often from a CDN. It’s suitable for pages that don’t change frequently and helps achieve fast load times and better SEO.
+-Frameworks like Next.js allow developers to generate static pages easily with functions like getStaticProps.
+
+Benefits:
+-----------
+1. Blazing fast load times: Pages are served without runtime data fetching.
+2. SEO-friendly content: Search engines see the full content without JavaScript execution.
+3. Lower server load: Pages are generated at build time.
+
+How it works:
+---------------
+1. At build time, data is fetched and pages are pre-rendered.
+2. The static files are deployed to servers or CDNs.
+3. Clients receive ready-to-render HTML.
+
+
+
+## Explain the presentational vs container component pattern in React
+========================================================================
+This pattern helps separate concerns by distinguishing between components responsible for UI and those responsible for logic and state.
+
+Explanation:
+-------------
+-Presentational components: Focus on how the UI looks. They receive data and callbacks via props and have little to no state.
+-Container components: Focus on how the application works. They manage state, data fetching, and logic, and pass props to presentational components. 
+
+This separation makes code more reusable, testable, and maintainable.
+
+Example:-
+-----------
+// Presentational component
+function UserList({ users }) {
+   return (
+      <ul>
+         {users.map((user) => (
+            <li key={user.id}>{user.name}</li>
+         ))}
+      </ul>
+   );
+}
+
+
+// Container component
+function UserContainer() {
+   const [users, setUsers] = useState([]);
+}
+useEffect(() => {
+   fetch('/api/users')
+   .then((res) => res.json())
+   .then((data) => setUsers(data));
+}, []);
+return <UserList users={users} />;
+
+Here, UserList only renders the UI, while UserContainer handles fetching data.
+
+Benefits:
+----------
+1. Clear separation of UI and logic.
+2. Reusable and easily testable components.
+3. Encourages a modular and scalable architecture.
+
+
+
+## What is the role of keys in React lists and why are they important?
+=========================================================================
+Keys help React identify which items have changed, been added, or removed when rendering lists.
+
+Explanation:
+--------------
+When rendering lists in React, each element needs a unique key so that React can efficiently update only the parts that have changed. Without keys, React will re-render the entire list unnecessarily, causing performance issues and potentially leading to UI bugs.
+
+How it works:
+--------------
+-Keys are used by React’s reconciliation algorithm to match elements between renders.
+-If keys change or are missing, React may reuse incorrect elements, leading to unexpected behavior.
+
+
+
+##  What are fragments in React and why are they useful?
+==========================================================
+Fragments let you group multiple elements without adding extra nodes to the DOM.
+
+Explanation:
+-------------
+In React, a component must return a single element. Sometimes you need to group
+elements without introducing unnecessary markup, like extra <div> s that clutter the
+HTML structure. React fragments solve this by allowing you to wrap elements without adding new DOM nodes.
+
+
+
+## Explain the use of the Context API in React
+=================================================
+The Context API provides a way to share state across the component tree without passing props through every level.
+
+-React context API helps to avoid the problem of props drilling & share global state easily.
+-Context provides a way to pass data through the component tree without passing props through intermediate components.
+-Context is primarily used when some data needs to be accessible by many components at different nesting levels.
+-useful and ideal for small applications where state changes are minimal.
+-ex: current authenticated user, theme, or preferred language.
+
+Explanation:
+-------------
+-React’s Context API allows data to be passed globally through the component hierarchy, making it useful for themes, user data, or settings that multiple components need to access.
+-It helps avoid “prop drilling,” where props are passed through many intermediate
+components unnecessarily.
+
+Steps to use Context:
+----------------------
+1. Create a context.
+2. Wrap components with a provider.
+3. Use the context in child components via useContext .
+
+When to use:
+-------------
+-Sharing data like themes, authentication, or settings.
+-Avoiding excessive prop passing.
+-Managing global state in smaller applications.
+
+Mistakes to avoid:
+-------------------
+-Using context for frequently changing data, causing unnecessary rerenders.
+-Overusing context when local state would suffice.
+-Not memoizing context values.
+
+
+
