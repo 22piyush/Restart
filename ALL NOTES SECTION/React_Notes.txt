@@ -912,3 +912,370 @@ Mistakes to avoid:
 
 
 
+## What are React hooks and why were they introduced?
+=======================================================
+Hooks are functions that let you use React features like state and lifecycle methods in functional components.
+
+Before hooks, state and lifecycle logic could only be used in class components. Hooks were introduced to enable functional components to manage state, side effects, and other behaviors without the complexity of classes. This simplified code, improved reuse, and aligned better with JavaScript functions.
+
+Popular hooks:
+----------------
+useState : Manage state in functional components.
+useEffect : Handle side effects like data fetching or subscriptions.
+useContext : Access global data.
+useRef : Persist mutable values or DOM references.
+useReducer : Manage complex state logic.
+
+Why hooks were introduced:
+---------------------------
+1. Avoid class-based complexity.
+2. Reuse logic across components via custom hooks.
+3. Simplify stateful logic in functional components.
+4. Improve readability and testability.
+
+Mistakes to avoid:
+-------------------
+-Calling hooks conditionally or inside loops.
+-Forgetting to follow the rules of hooks.
+-Not understanding dependency arrays in 
+
+
+
+## How does the virtual DOM in React work? What are its benefits and downsides?
+=================================================================================
+The virtual DOM is a lightweight copy of the actual DOM that helps React efficiently update the UI by comparing changes before applying them to the real DOM.
+
+Why virtual DOM?
+-----------------
+-Frequent DOM manipulations are expensive and performance heavy. 
+-Every time the DOM changes, browser would need to recalculate the CSS, 
+ run layout and repaint the web page.
+-we need a way to minimize the time it takes to repaint the screen. 
+ This is where the Virtual DOM comes in.
+-React uses virtual DOM to enhance its performance.
+
+Explanation:
+-------------
+Improved Performance: By reducing the number of direct DOM manipulations, the Virtual DOM significantly speeds up the update process. 
+Optimized Updates: React intelligently determines the most efficient way to update the real DOM, minimizing costly reflows and repaints. 
+Simplified Development: The Virtual DOM makes it easier to work with complex UIs by abstracting away the complexities of direct DOM manipulation. 
+
+How does React Work? (Virtual DOM)
+------------------------------------
+Initial Render: When page loads, React creates a virtual DOM tree based on the initial JSX or HTML code.
+State Changes: When the application's state changes (user input, data updates), Generates a new Virtual DOM tree based on updated data.
+Diffing: React compares the new Virtual DOM with the previous Virtual DOM, It identifies what exactly changed 
+Reconciliation: Based on diffing results, React calculates the minimal number of real DOM operations needed.
+Real DOM Update: Only the necessary changes are applied to the real DOM, resulting faster updates. 
+
+
+Steps in virtual DOM:
+----------------------
+1. A state or prop change triggers a re-render.
+2. A new virtual DOM tree is created based on the updated component.
+3. The new virtual DOM is compared with the previous version.
+4. Differences are calculated.
+5. Only the changed parts are updated in the actual DOM.
+
+Benefits:
+----------
+Improved performance: Minimizes direct DOM manipulations which are expensive.
+Declarative UI: Developers only describe how the UI should look.
+Predictability: Updates are applied systematically, reducing bugs.
+
+
+## What is the difference between Shadow DOM and Virtual DOM?
+===============================================================
+-Shadow DOM is a browser technology for scoping variables and CSS in web components. 
+-Virtual DOM is a concept implemented by React on top of browser APIs.
+
+
+## What is ReactDOM
+====================
+-ReactDOM is the glue between React and the DOM.
+-React creates a virtual representation of your User Interface (what we call a Virtual DOM) and then ReactDOM is the library that efficiently updates the DOM based on the Virtual DOM.
+-The reason why the Virtual DOM exists is to figure out which parts of the UI need to be updated and then batch these changes together. 
+-ReactDOM receives those instructions from React and then efficiently updates the DOM.
+
+
+
+## What is React Fiber and how is it an improvement over the previous approach?
+=================================================================================
+
+React Fiber is a reimplementation of React’s core algorithm that improves rendering
+performance and flexibility by allowing incremental rendering and better prioritization.
+
+Explanation:
+-------------
+
+Before React 16, React used a stack-based algorithm that couldn’t pause or resume
+rendering tasks. React Fiber introduced a new approach that breaks rendering into small units of work, enabling React to handle animations, gestures, and large trees more efficiently.
+
+Key improvements:
+------------------
+
+Incremental rendering: Large updates are split into smaller tasks that can be paused and resumed.
+
+Prioritization: Updates like animations can be given higher priority, while less important tasks are deferred.
+
+Error boundaries and suspense: Fiber makes it possible to handle errors and load states gracefully.
+
+Time slicing: React can now schedule work during idle time, improving responsiveness.
+
+Example use cases:
+-------------------
+-Complex animations with smooth transitions.
+-Handling asynchronous operations in large applications.
+-Graceful error recovery without crashing the entire app
+
+
+## What is reconciliation in React?
+=====================================
+
+Reconciliation is the process by which React compares two versions of the virtual DOM and updates the actual DOM efficiently.
+
+Explanation:
+-------------
+When state or props change, React generates a new virtual DOM. It then compares the
+new tree with the previous one and determines the minimal set of changes required to
+update the actual DOM. This comparison process is called reconciliation.
+
+How it works:
+--------------
+1. React receives new state or props.
+2. A new virtual DOM tree is created.
+3. The new tree is compared with the old one.
+4. Differences are identified.
+5. Only the changed elements are updated in the real DOM
+
+Benefits:
+----------
+-Avoids unnecessary DOM updates.
+-Improves app performance.
+-Makes UI updates predictable.
+
+
+## Reconciliation & The Virtual DOM: How React Decides What to Update
+=======================================================================
+React's reconciliation process involves several key steps to determine which elements need to be updated:
+
+-Render Phase: React calls the render() method of a component to generate a new Virtual DOM representation.
+
+-Diffing Algorithm: React compares the old and new Virtual DOM trees to determine the differences, known as diffing.
+
+-Commit Phase: Once the differences are determined, React applies the updates to the real DOM in the most efficient way, minimizing reflows and repaints.
+
+React's reconciliation mechanism is crucial for maintaining UI consistency and performance. It ensures that only the necessary changes are made to the DOM, avoiding unnecessary re-renders and improving the overall efficiency of the application. 
+
+
+
+## What is The React object
+=============================
+-When we import React,we get a React object that contains methods and properties.
+-React exposes its current version through the version property, here's how we can read that.
+ import React from "react"
+ console.log(React.version); //"16.9.0" / 18.2.0
+ <h2>React Version is {React.version}</h2>
+-in cmd run the below command 
+ npm view react version
+
+
+
+## What is React Suspense and what does it enable?
+====================================================
+
+React Suspense is a feature that allows you to handle asynchronous operations like data fetching or code splitting by showing fallback content while waiting for a resource.
+
+Explanation:
+-------------
+Suspense helps manage asynchronous dependencies declaratively by letting React “wait” until the data or code is ready before rendering the component. This makes it
+easier to coordinate loading states across multiple components.
+
+Core concepts:
+----------------
+-Wrap components with React.Suspense.
+-Provide a fallback UI while waiting.
+-Combine with React.lazy or data-fetching libraries.
+
+Example:
+---------
+const LazyComponent = React.lazy(() => import('./LazyComponent'));
+function App() {
+   return (
+      <React.Suspense fallback={<div>Loading...</div>}>
+         <LazyComponent />
+      </React.Suspense>
+   );
+}
+
+Here, LazyComponent is loaded asynchronously, and “Loading…” is displayed until it’s ready.
+
+Use cases:
+-----------
+-Code splitting to load components on demand.
+-Handling slow data fetching in UI without showing blank states.
+-Coordinating multiple async operations in a unified way.
+
+Mistakes to avoid:
+-------------------
+-Not wrapping lazy-loaded components inside Suspense .
+-Providing overly complex fallback UIs that confuse users.
+-Mixing Suspense with non-compatible libraries.
+
+Best practices:
+----------------
+-Use simple and user-friendly fallback UIs.
+-Combine with error boundaries to gracefully handle load failures.
+-Apply Suspense only to parts of the UI that need it.
+ 
+
+
+## What is the difference between would you use each? React.memo and useMemo ? When would you use each?
+=============================================================================================================
+
+-React.memo is a higher-order component that memoizes a React component,
+preventing it from re-rendering unless its props change.
+
+-useMemo is a hook that memoizes a computed value inside a component, so the
+value is only recalculated when its dependencies change.
+
+import React, { useMemo } from 'react';
+const ExpensiveComponent = React.memo(({ data }) => {
+   console.log('Rendering ExpensiveComponent');
+      return <div>{data.value}</div>;
+   });
+   function App({ items }) {
+      const computedValue = useMemo(() => {
+         return items.reduce((acc, item) => acc + item.value, 0);
+      }, [items]);
+      return (
+         <div>
+            <ExpensiveComponent data={{ value: computedValue }} />
+         </div>
+      );   
+   }
+   
+Key points:
+------------
+-Use React.memo to optimize component rendering.
+-Use useMemo to optimize expensive calculations inside a component.
+
+Common pitfalls:
+-----------------
+-Overusing memoization can increase memory usage without noticeable performance gain.
+
+-React.memo only does shallow comparison by default. For deep props, use a custom comparison function.
+
+
+
+##  How does React handle events differently from native DOM events?
+======================================================================
+-React uses a synthetic event system to normalize events across browsers.
+-Synthetic events are pooled, meaning React reuses them for performance, so the
+  event object may be nullified after the callback finishes.
+-Event delegation: React attaches a single listener at the root and delegates events
+  to components, improving performance.
+
+
+
+## Explain React reconciliation in detail, How does React decide which components to update?
+==============================================================================================
+-Reconciliation is the process React uses to update the DOM efficiently.
+-React compares the new virtual DOM with the previous virtual DOM (diffing) to determine the minimal set of changes.
+
+Rules:
+-------
+-Elements with different types are destroyed and recreated.
+-Elements with the same type are updated with new props and children.
+-Lists require keys to track items; without unique keys, React may re-render unnecessarily.
+
+
+
+## What is time slicing in React Fiber? How does it improve performance?
+==========================================================================
+-Time slicing allows React to split rendering work into small chunks, so the main thread isn’t blocked for long periods.
+
+-Improves UI responsiveness, especially for complex components or large trees. 
+
+-React can pause, yield, and resume work, making animations and input more fluid.
+
+Example Scenario:
+------------------
+A component with a heavy loop or multiple nested children may freeze the UI.
+With time slicing, React updates the UI in increments and keeps the app
+responsive.
+
+
+
+## What are custom hooks? Can you show an example of when to use one?
+=======================================================================
+-Custom Hooks are reusable functions.
+-When you have component logic that needs to be used by multiple components, 
+ we can extract that logic to a custom Hook.
+-A custom Hook is a JavaScript function whose name starts with ”use” and that 
+ may call other Hooks.
+-Helps to Avoid repetitive and redundant stateful logic inside multiple components.
+-Custom Hooks offer the flexibility of sharing logic.
+-Each call to a Custom Hook gets isolated state.
+
+
+
+## How would you optimize a large React application for performance?
+======================================================================
+Performance optimization in React focuses on minimizing unnecessary re-renders,
+efficient state management, and code splitting. Key techniques include:
+
+-Memoization
+   Use React.memo for components and useMemo or useCallback for values/functions.
+
+-Code splitting / lazy loading
+   Dynamically load components with React.lazy and Suspense .
+
+-Avoid anonymous functions in render
+   Functions inside JSX re-create on each render, causing child re-renders.
+
+-Virtualization
+   For large lists, use libraries like react-window to render only visible items 
+
+-Batch state updates
+   Use functional updates in setState to prevent multiple re-renders.
+
+
+
+## Explain React Suspense for Data Fetching, How is it different from useEffect ?
+===================================================================================
+-useEffect fetches data after the component mounts; Suspense allows React to wait for data before rendering.
+-Suspense lets you show a fallback UI while the data is loading.
+-Works with libraries like react-query, relay, or experimental React.lazy for data.
+
+
+
+## What is the difference between client-side routing and server-side routing in React?
+==========================================================================================
+-Client-side routing (CSR)
+   Managed in the browser using react-router .
+   Fast transitions between pages; only the component updates.
+-Server-side routing (SSR)
+   Each URL request hits the server; server returns HTML.
+   Better SEO and initial load time; slower navigation without caching.
+
+
+
+## Explain the difference between ReactDOM.render and ReactDOM.hydrate , When do you use each?   
+================================================================================================
+-ReactDOM.render
+-----------------
+   Renders React components into a blank container.
+   Used for client-only applications.
+
+-ReactDOM.hydrate
+------------------
+   Used when the HTML is pre-rendered by the server (SSR).
+   Attaches event listeners and makes HTML interactive without re-rendering it.
+
+Best practices:
+------------------
+-Use hydrate only with server-rendered HTML.
+-Avoid calling render on server-rendered content, as it may replace the HTML and lose SSR benefits.  
+
+
