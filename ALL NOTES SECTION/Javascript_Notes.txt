@@ -119,6 +119,15 @@ console.log(result); // "Hello world! How are you?"
 
 
 
+## What is the difference between Primitive and Reference Types in JavaScript?
+================================================================================
+In JavaScript, data types are divided into Primitive Types and Reference Types.
+
+Primitive types store individual values. When we assign a primitive variable to another variable, JavaScript copies the actual value. Changes to one variable do not affect the other.
+
+Reference types are objects such as arrays, objects, and functions. When we assign one reference variable to another, the reference is copied, so both variables point to the same object in memory. Changes to the shared object are visible through both variables.
+
+
 
 ## Explain Scopes in javascript?
 =================================
@@ -2095,6 +2104,8 @@ In simple words:
 - Synchronous = One task at a time, step by step.
 - Asynchronous = Start a task and continue executing other code while waiting for that task to complete
 
+
+
 ==> Is JavaScript synchronous or asynchronous?
 --------------------------------------------
 JavaScript is a synchronous, single-threaded programming language, which means it executes one task at a time, line by line, in a specific order.
@@ -2105,34 +2116,100 @@ For example, when we make an API call, JavaScript doesn't block the execution of
 
 
 
+## Callback Function in Asynchronous Operations
+======================================================
+
+**Definition:**
+
+A callback function is a function passed as an argument to another function and executed later when a particular task is completed.
+
+In asynchronous operations, callbacks are used to handle time-consuming tasks such as API calls, network requests, and file operations without blocking the execution of the remaining code.
+
+**Example:**
+
+```javascript
+function fetchData(callback) {
+    setTimeout(() => {
+        const data = { name: 'John', age: 30 };
+        callback(data);
+    }, 1000);
+}
+
+fetchData((data) => {
+    console.log(data);
+});
+```
+
+**Output:**
+
+```javascript
+{ name: 'John', age: 30 }
+```
+
+**How it works:**
+
+1. `fetchData()` accepts a callback function as an argument.
+2. `setTimeout()` simulates an asynchronous operation that takes 1 second.
+3. After 1 second, the data is created.
+4. `callback(data)` executes the callback function and passes the data.
+5. The callback receives and prints the data.
+
+**Key Points:**
+
+- Callbacks help handle asynchronous operations.
+- They allow other code to execute without waiting for the asynchronous task.
+- They are commonly used in API calls, event handling, and timers.
+- Too many nested callbacks can lead to Callback Hell.
 
 
 
+## What are Promises and how do they work?
+============================================
+# Promises in JavaScript
 
+Promises in JavaScript are objects that represent the eventual completion (success) or failure of an asynchronous operation and its resulting value and it is used to handling asynchronous operations like API calls, File Loading, or time delays easier. It have three state
 
+A Promise has three states:
 
+1. **Pending:** Initial state; the operation is still in progress.
+2. **Fulfilled:** The operation completed successfully.
+3. **Rejected:** The operation failed.
 
+We can handle Promise results using:
+- `.then()` – Handles successful results.
+- `.catch()` – Handles errors.
 
+Example:
+---------
+let promise = new Promise((resolve, reject) => {
+    // asynchronous operation
+    const success = true;
 
+    if (success) {
+        resolve('Success!');
+    } else {
+        reject('Error!');
+    }
+});
 
+promise
+    .then((result) => {
+        console.log(result); // 'Success!'
+    })
+    .catch((error) => {
+        console.error(error); // 'Error!'
+    });
+```
 
+**Output:**
 
-
-
-
-
-
-## What are Promises?
-
-A Promise in JavaScript is an object that represents the eventual completion or failure of an asynchronous operation and it is used to handling asynchronous operations like API calls, File Loading, or time delays easier. It have three state 
-
--Pending:- Task is in initial state
--Fulfilled:- The task was completed successfully and the result is available.
--Rejected:- The task failed, and an error is provided.
-
+```text
+Success!
+```
 
 
 ## What is Promise chaining?
+===============================
 Promise Chaining in JavaScript is a technique used to execute multiple asynchronous operations one after another.
 
 In simple words, Promise Chaining means connecting multiple .then() methods together so that the next operation starts after the previous operation completes successfully.
@@ -2141,82 +2218,115 @@ We use Promise Chaining when one asynchronous operation depends on the result of
 
 
 
-## What is async/await?
-Async/Await is a modern way of handling asynchronous operations in JavaScript. It makes asynchronous code easier to read, write, and understand.
+## Different States of a Promise
+================================
+A Promise in JavaScript has three states:
 
-In simple words, async/await allows us to write asynchronous code that looks similar to synchronous code.
+1. Pending:
+   - Initial state of a Promise.
+   - Operation is still running.
 
-It is built on top of Promises, which means async/await internally works with Promises.
+2. Fulfilled:
+   - Operation completed successfully.
+   - Promise returns a successful result.
 
-We commonly use async/await when:
-- Calling APIs.
-- Fetching data from a server.
-- Performing database operations.
-- Handling asynchronous tasks.
-
-
-
-## What is the difference between Promise and async/await?
-
-| **Promise**                                                  | **Async/Await**                             |
-| ------------------------------------------------------------ | ------------------------------------------- |
-| Uses `.then()` to handle success.                            | Uses `await` to wait for a Promise.         |
-| Uses `.catch()` to handle errors.                            | Commonly uses `try...catch`.                |
-| Uses Promise Chaining.                                       | Uses sequential-looking code.               |
-| Can become difficult to read with long chains.               | Usually easier to read and maintain.        |
-| Created using `new Promise()` when we need to construct one. | Uses the `async` keyword before a function. |
-| Returns a Promise when using the Promise API.                | An async function always returns a Promise. |
-
-
-
-
-## What is Promise.all()?
-
-Promise.all() is used to execute multiple Promises simultaneously and waits for all of them to fulfill.
-- If all Promises succeed, it returns an array of results.
-- If even one Promise fails, it rejects with that error.
-Example:
-const p1 = Promise.resolve("User Data");
-const p2 = Promise.resolve("Order Data");
-const p3 = Promise.resolve("Payment Data");
-
-Promise.all([p1, p2, p3])
-    .then((result) => {
-        console.log(result);
-    })
-    .catch((error) => {
-        console.log(error);
-    });
-
-Output:
-["User Data", "Order Data", "Payment Data"]
-Important: Waits for all Promises to succeed. If one rejects, the overall Promise rejects.
-
-
-
-## What is Promise.allSettled()?
-
-Promise.allSettled() waits for all Promises to finish, whether they are fulfilled or rejected.
-
-It returns the status and result of every Promise.
+3. Rejected:
+   - Operation failed.
+   - Promise returns an error.
 
 Example:
-const p1 = Promise.resolve("User Data");
-const p2 = Promise.reject("Order API Failed");
-const p3 = Promise.resolve("Payment Data");
+--------------------------------
 
-Promise.allSettled([p1, p2, p3])
-    .then((result) => {
-        console.log(result);
+let promise = new Promise((resolve, reject) => {
+
+    // Some asynchronous operation
+
+    if (success) {
+        resolve('Success!');
+    } else {
+        reject('Error!');
+    }
+
+});
+
+
+
+
+## Pros and Cons of Promises vs Callbacks in JavaScript
+=========================================================
+
+Pros of Promises:
+-----------------
+
+1. Avoid Callback Hell:
+   - Makes nested asynchronous code easier to manage.
+
+2. Better Readability:
+   - Code is cleaner and easier to understand.
+
+3. Error Handling:
+   - Handles errors easily using .catch().
+
+4. Chaining:
+   - Allows multiple asynchronous operations using .then().
+
+5. Parallel Execution:
+   - Supports Promise.all() to execute multiple tasks together.
+
+Cons of Promises:
+-----------------
+
+1. Slightly Complex:
+   - Beginners may find Promises difficult to understand.
+
+2. Error Handling:
+   - Requires proper .catch() handling to avoid unhandled errors.
+
+3. Debugging:
+   - Promise chains can sometimes be difficult to debug.
+
+Conclusion:
+Promises make asynchronous JavaScript code cleaner,
+more readable, and easier to manage compared to callbacks.
+
+
+
+## Promise.all()
+==================
+
+Use:
+- Runs multiple promises in parallel.
+- Returns a single promise.
+- Resolves when all promises are fulfilled.
+- Rejects immediately if any one promise fails.
+
+Example:
+--------------------------------
+
+const promise1 = Promise.resolve(3);
+const promise2 = Promise.resolve(42);
+const promise3 = Promise.resolve('foo');
+
+Promise.all([promise1, promise2, promise3])
+    .then((values) => {
+        console.log(values);
     });
 
-Output:
-[
-    { status: "fulfilled", value: "User Data" },
-    { status: "rejected", reason: "Order API Failed" },
-    { status: "fulfilled", value: "Payment Data" }
-]
-Important: It waits for every Promise and gives us both successful and failed results.
+// Output: [3, 42, 'foo']
+
+
+## Promise.all() vs Promise.allSettled()
+==========================================
+
+Promise.all():
+- Waits for all promises to fulfill.
+- If any promise rejects, it immediately rejects.
+- Does not wait for the remaining promises to finish.
+
+Promise.allSettled():
+- Waits for all promises to settle (fulfilled or rejected).
+- Returns the result of every promise.
+- Does not fail if any promise rejects.
 
 
 ## What is Promise.race()?
@@ -2304,94 +2414,519 @@ Important: finally() executes in both success and failure cases.
 
 
 
-## How do you handle errors in async/await?
+## Explain async/await
+==========================
+
+- async/await is a modern way to handle Promises.
+- async is used before a function.
+- await pauses execution until a Promise settles.
+- Makes asynchronous code look like synchronous code.
+- Improves code readability and maintenance.
+
+Example:
+--------------------------------
+
+async function fetchData() {
+    try {
+        const response = await fetch(
+            'https://jsonplaceholder.typicode.com/posts/1'
+        );
+
+        const data = await response.json();
+
+        console.log(data);
+
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+
+fetchData();
+
+
+
+## Error Handling in Asynchronous Operations
+==============================================
+
 In JavaScript, we handle errors in Async/Await using the try...catch block.
 - try: Contains the code that might produce an error.
 - catch: Executes when an error occurs inside the try block.
 - finally: Executes whether an error occurs or not.
 
 
+We can handle errors in two ways:
 
+1. Using async/await with try...catch:
+   - try contains asynchronous code.
+   - catch handles errors if something fails.
 
+Example:
+--------------------------------
 
+async function fetchData() {
+    try {
+        const response = await fetch('/api/data');
 
+        if (!response.ok) {
+            throw new Error('API request failed');
+        }
 
+        const data = await response.json();
+        console.log(data);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-## What is the difference between Primitive and Reference Types in JavaScript?
-In JavaScript, data types are divided into Primitive Types and Reference Types.
-
-Primitive types store individual values. When we assign a primitive variable to another variable, JavaScript copies the actual value. Changes to one variable do not affect the other.
-
-Reference types are objects such as arrays, objects, and functions. When we assign one reference variable to another, the reference is copied, so both variables point to the same object in memory. Changes to the shared object are visible through both variables.
-
-
-
-
-## 1. What is a Closure in JavaScript?
-
-**Answer:**
-
-A closure is a feature in JavaScript where an inner function remembers and can access variables from its outer function, even after the outer function has finished executing.
-
-In simple words, a closure allows a function to remember the variables of its parent function.
-
-**Example:**
-
-```
-function outer() {
-    let count = 0;
-
-    function inner() {
-        count++;
-        console.log(count);
+    } catch (error) {
+        console.error('Error:', error);
     }
-
-    return inner;
 }
 
-const result = outer();
-
-result(); // 1
-result(); // 2
-result(); // 3
-```
-
-**Explanation:**
-
-- The `outer()` function creates a variable called `count`.
-- The `inner()` function accesses and updates the `count` variable.
-- The `outer()` function returns the `inner()` function.
-- Even after `outer()` finishes execution, `inner()` remembers the `count` variable.
-
-**Interview Point:** Closures are commonly used for data privacy, maintaining state, and creating function factories.
+fetchData();
 
 
-## 4. What is Function Currying in JavaScript?
+2. Using Promises with .catch():
+   - .catch() handles errors in a Promise chain.
 
-**Answer:**
+Example:
+--------------------------------
+
+fetch('/api/data')
+    .then((response) => {
+        if (!response.ok) {
+            throw new Error('API request failed');
+        }
+
+        return response.json();
+    })
+    .then((data) => console.log(data))
+    .catch((error) => console.error('Error:', error));
+
+
+## What is the difference between Promise and async/await?
+=============================================================
+
+| **Promise**                                                  | **Async/Await**                             |
+| ------------------------------------------------------------ | ------------------------------------------- |
+| Uses `.then()` to handle success.                            | Uses `await` to wait for a Promise.         |
+| Uses `.catch()` to handle errors.                            | Commonly uses `try...catch`.                |
+| Uses Promise Chaining.                                       | Uses sequential-looking code.               |
+| Can become difficult to read with long chains.               | Usually easier to read and maintain.        |
+| Created using `new Promise()` when we need to construct one. | Uses the `async` keyword before a function. |
+| Returns a Promise when using the Promise API.                | An async function always returns a Promise. |
+
+
+
+## Microtask and Macrotask Queue in JavaScript
+=================================================
+
+JavaScript uses the Event Loop to handle asynchronous operations.
+It manages two important queues:
+
+1. Microtask Queue
+2. Macrotask Queue
+
+
+1. Microtask Queue
+==================
+
+- Stores high-priority asynchronous callbacks.
+- Executes after all synchronous code is completed.
+- Has higher priority than the Macrotask Queue.
+- All pending microtasks are executed before the next macrotask.
+
+Examples:
+- Promise.then()
+- Promise.catch()
+- Promise.finally()
+- queueMicrotask()
+- MutationObserver
+
+
+2. Macrotask Queue
+==================
+
+- Stores callbacks for asynchronous operations.
+- Executes after synchronous code and pending microtasks are completed.
+- Executes one macrotask at a time before checking microtasks again.
+
+Examples:
+- setTimeout()
+- setInterval()
+- DOM Events (click, etc.)
+- setImmediate() (Node.js)
+
+
+Example:
+========
+
+console.log("Start");
+
+setTimeout(() => {
+    console.log("Macrotask");
+}, 0);
+
+Promise.resolve().then(() => {
+    console.log("Microtask");
+});
+
+console.log("End");
+
+
+Output:
+=======
+
+Start
+End
+Microtask
+Macrotask
+
+
+How Event Loop Works
+====================
+
+1. JavaScript executes synchronous code first.
+2. After synchronous code, it checks the Microtask Queue.
+3. It executes all pending microtasks.
+4. Then it executes the next macrotask.
+5. After each macrotask, it checks the Microtask Queue again.
+6. This process continues.
+
+
+Difference Between Microtask and Macrotask
+===========================================
+
+Microtask:
+- Higher priority.
+- Executes before the next macrotask.
+- Examples: Promise.then(), queueMicrotask().
+
+Macrotask:
+- Lower priority.
+- Executes after pending microtasks.
+- Examples: setTimeout(), setInterval().
+
+
+Important Interview Point
+=========================
+
+Microtasks have higher priority than macrotasks.
+
+After synchronous code finishes, JavaScript executes all
+pending microtasks before executing the next macrotask.
+
+
+
+## What is a closure in JavaScript, and how/why would you use one?
+====================================================================
+
+Closure is when a function is able to remember and access its lexical scope even when that function is executing outside its lexical scope In simple terms, functions have access to variables that were in their scope at the time of their creation. This is what we call the function’s lexical scope. A closure is a function that retains access to these variables even after the outer function has finished executing. This is like the function has a memory of its original environment.
+
+Example:
+--------
+function outerFunction() {
+    const outerVar = 'I am outside of innerFunction';
+
+    function innerFunction() {
+        console.log(outerVar);
+    }
+
+    return innerFunction;
+}
+
+const inner = outerFunction();
+
+inner();
+
+// Output:
+// I am outside of innerFunction
+
+
+Key points to remember:
+--------------------------
+Closure occurs when an inner function has access to variables in its outer (lexical)
+scope, even when the outer function has finished executing. Closure allows a function to remember the environment in which it was created, even if that environment is no longer present. Closures are used extensively in JavaScript, such as in callbacks, event handlers, and asynchronous functions.
+
+
+
+## How can closures be used to create private variables?
+==========================================================
+Closures in JavaScript can be used to create private variables by defining a function within another function. The inner function has access to the outer function’s variables, but those variables are not accessible from outside the outer function. This allows you to encapsulate and protect the variables from being accessed or modified directly.
+
+Example:
+--------
+
+function createCounter() {
+    let count = 0; // Private variable
+
+    return {
+        increment: function () {
+            count++;
+            return count;
+        },
+
+        decrement: function () {
+            count--;
+            return count;
+        },
+
+        getCount: function () {
+            return count;
+        }
+    };
+}
+
+const counter = createCounter();
+
+console.log(counter.increment()); // 1
+console.log(counter.getCount());  // 1
+console.log(counter.count);       // undefined
+
+
+
+## What are the potential pitfalls of using closures?
+========================================================
+
+Closures can lead to memory leaks if not managed properly, especially when they capture variables that are no longer needed. They can also make debugging more
+difficult due to the complexity of the scope chain. Additionally, closures can cause
+performance issues if they are overused or used inappropriately, as they keep references to variables in their scope, which can prevent garbage collection.
+
+
+## What is 'this' keyword in javascript?
+==========================================
+This is a special keyword in js it refers to the current object or context in which function is running. 
+In normal function this depends on how the function is called. In an arrow function this doesn't have its own value. It take this from lexical scope
+
+
+
+## What is DOM ?
+==================
+The HTML DOM is a structured representation of a web page that allows developers to access, modify and control its content and structure using javascript.
+
+The HTML DOM is a tree structure, where each HTML tag becomes a node in the hierarchy.
+
+
+
+## Explain the event phases in a browser
+=============================================
+Target -
+----------
+Actual DOM event
+
+Capturing - 
+-------------
+The capturing phase, the event travels from the root(Parent) to the target(Child) element.
+
+Bubbling -
+-----------
+The bubbling phase, the event travels back up from the target element to the root.
+
+Delegation -
+--------------
+It use root(Parent) to handle target(Child) events.
+
+
+
+## Describe the difference between a cookie, sessionStorage and localStorage in browsers
+===========================================================================================
+
+Cookies: Suitable for server-client communication, small storage capacity, can be persistent or session-based, domain-specific. Sent to the server on every request.
+
+localStorage : Suitable for long-term storage, data persists even after the browser is closed, accessible across all tabs and windows of the same origin, highest storage capacity among the three.
+
+sessionStorage : Suitable for temporary data within a single page session, data is cleared when the tab or window is closed, has a higher storage capacity compared to cookies.
+
+
+
+## What are web workers in JavaScript used for?
+=================================================
+Workers in JavaScript are background threads that allow you to run scripts in parallel with the main execution thread, without blocking or interfering with the user interface. 
+
+Web Workers are a way to run JavaScript in the background, separate from the main
+execution thread of a web application. This helps in performing heavy computations
+without blocking the user interface. You can create a Web Worker using the 
+Worker constructor and communicate with it using the postMessage and onmessage methods.
+
+Their key features include:
+-----------------------------
+
+Parallel processing: Workers run in a separate thread from the main thread,
+allowing your web page to remain responsive to user interactions while the worker
+performs its tasks. It’s useful for moving CPU-intensive work off the main thread
+and be free from JavaScript’s single-threaded nature.
+
+Communication: Uses postMessage() and onmessage / 'message' event for messaging.
+
+Access to web APIs: Workers have access to various Web APIs, including
+fetch() , IndexedDB, and Web Storage, allowing them to perform tasks like data
+fetching and persisting data independently.
+
+No DOM access: Workers cannot directly manipulate the DOM, thus cannot
+interact with the UI, ensuring they don’t accidentally interfere with the main
+thread’s operation.
+
+
+There are three main types of workers in JavaScript:
+--------------------------------------------------------
+
+Web workers / Dedicated workers
+----------------------------------
+-Run scripts in background threads, separate from the main UI thread.
+-Useful for CPU-intensive tasks like data processing, calculations, etc.
+-Cannot directly access or manipulate the DOM.
+
+Service workers
+-----------------
+-Act as network proxies, handling requests between the app and network.
+-Enable offline functionality, caching, and push notifications.
+-Runs independently of the web page, even when it’s closed.
+
+Shared workers
+----------------
+-Can be shared by multiple scripts running in different windows or frames, as
+long as they’re in the same domain.
+-Scripts communicate with the shared worker by sending and receiving
+messages.
+-Useful for coordinating tasks across different parts of a web page.
+
+
+
+## Explain the concept of the Web Socket API
+===============================================
+The WebSocket API provides a way to open a persistent connection between a client
+and a server, allowing for real-time, two-way communication. Unlike HTTP, which is
+request-response based, WebSocket enables full-duplex communication, meaning both
+the client and server can send and receive messages independently. This is particularly useful for applications like chat apps, live updates, and online gaming.
+The following example uses Postman’s WebSocket echo service to demonstrate how
+web sockets work
+
+
+
+## What are JavaScript polyfills for?
+=======================================
+Polyfills in JavaScript are pieces of code that provide modern functionality to older browsers that lack native support for those features. They bridge the gap between the JavaScript language features and APIs available in modern browsers and the limited capabilities of older browser versions.
+
+They can be implemented manually or included through libraries and are often used in
+conjunction with feature detection.
+
+Common use cases include:
+---------------------------
+
+-New JavaScript Methods: For example,  Object.assign() , etc.
+-New APIs: Such as fetch() , Array.prototype.includes() , Promise , 
+IntersectionObserver , etc. Modern browsers support these now but for a long time they have to be polyfilled.
+
+
+
+## Explain Common.js and Mpdule.js
+====================================
+
+CommonJS and ES Modules in JavaScript
+=====================================
+
+JavaScript uses modules to split code into multiple files
+and reuse functions, variables, and classes.
+
+There are two common module systems:
+
+1. CommonJS
+2. ES Modules (ESM)
+
+
+1. CommonJS
+===========
+
+- CommonJS is a module system mainly used in Node.js.
+- Uses require() to import modules.
+- Uses module.exports to export modules.
+- Loads modules synchronously.
+
+Example:
+--------
+
+File: math.js
+
+function add(a, b) {
+    return a + b;
+}
+
+module.exports = add;
+
+
+File: app.js
+
+const add = require('./math');
+
+console.log(add(10, 20));
+
+// Output: 30
+
+
+2. ES Modules (ESM)
+===================
+
+- ES Modules is the standard JavaScript module system.
+- Uses import to import modules.
+- Uses export to export modules.
+- Supports static imports and dynamic imports.
+- Works in browsers and modern Node.js.
+
+Example:
+--------
+
+File: math.js
+
+export function add(a, b) {
+    return a + b;
+}
+
+
+File: app.js
+
+import { add } from './math.js';
+
+console.log(add(10, 20));
+
+// Output: 30
+
+
+Difference Between CommonJS and ES Modules
+==========================================
+
+CommonJS:
+- Uses require() to import.
+- Uses module.exports to export.
+- Mainly used in Node.js.
+- Traditionally loads modules synchronously.
+- Supports dynamic require() calls.
+
+ES Modules:
+- Uses import to import.
+- Uses export to export.
+- Works in browsers and Node.js.
+- Supports static module analysis.
+- Supports dynamic import().
+
+Important Interview Point
+=========================
+
+CommonJS uses require() and module.exports.
+
+ES Modules uses import and export.
+
+ES Modules is the standard module system in modern JavaScript.
+
+
+
+## What are the different types of errors in JavaScript?
+============================================================
+In JavaScript, there are three main types of errors: syntax errors, runtime errors, and logical errors. Syntax errors occur when the code violates the language’s grammar rules, such as missing a parenthesis. Runtime errors happen during code execution, like trying to access a property of  undefined . Logical errors are mistakes in the code’s logic that lead to incorrect results but don’t throw an error.
+
+
+## What is Function Currying in JavaScript?
+================================================
 
 Function currying is a technique in JavaScript where we convert a function that takes multiple arguments into a sequence of functions, where each function takes one argument at a time.
 
 In simple words, instead of passing all arguments at once, we pass one argument at a time.
 
-**Example:**
-
-```
 function add(a) {
     return function(b) {
         return function(c) {
@@ -2401,22 +2936,19 @@ function add(a) {
 }
 
 console.log(add(10)(20)(30)); // 60
-```
 
-**Explanation:**
-
+Explanation:
+--------------
 - The `add()` function takes the first argument `a`.
 - It returns another function that takes the second argument `b`.
 - That function returns another function that takes the third argument `c`.
 - Finally, it adds all three values and returns the result.
 
-**Interview Point:** Currying helps in function reusability, creating reusable functions, and passing arguments step by step.
+Interview Point: Currying helps in function reusability, creating reusable functions, and passing arguments step by step.
 
----
 
-## 5. What is Function Composition in JavaScript?
-
-**Answer:**
+## What is Function Composition in JavaScript?
+==================================================
 
 Function composition is a technique in JavaScript where we combine two or more functions to create a new function.
 
@@ -2424,9 +2956,9 @@ The output of one function becomes the input of another function.
 
 In simple words, one function's output is passed to another function as input.
 
-**Example:**
+Example:
+----------
 
-```
 function multiply(num) {
     return num * 2;
 }
@@ -2440,18 +2972,439 @@ function compose(num) {
 }
 
 console.log(compose(10)); // 25
-```
 
-**Explanation:**
-
+Explanation:
+--------------
 - First, `compose(10)` is called.
 - The `multiply()` function executes first and returns `20`.
 - Then, the result `20` is passed to the `add()` function.
 - The `add()` function adds `5` and returns `25`.
 
-**Interview Point:** Function composition helps in creating reusable, smaller, and modular functions by combining multiple functions.
+Interview Point: Function composition helps in creating reusable, smaller, and modular functions by combining multiple functions.
 
----
+
+
+
+## MAP, SET, WEAKMAP AND WEAKSET IN JAVASCRIPT
+=================================================
+
+JavaScript provides four built-in data structures:
+
+1. Map
+2. Set
+3. WeakMap
+4. WeakSet
+
+
+1. MAP
+======
+
+What is Map?
+------------
+
+- Map stores data in key-value pairs.
+- Keys can be of any data type (string, number, object, etc.).
+- Keys must be unique.
+- Maintains the insertion order.
+- Provides methods to add, access, update and delete values.
+
+Example:
+--------
+
+const map = new Map();
+
+map.set('name', 'Piyush');
+map.set('age', 24);
+map.set(1, 'Developer');
+
+console.log(map.get('name')); // Piyush
+console.log(map.get('age'));  // 24
+
+console.log(map.has('name')); // true
+
+map.delete('age');
+
+console.log(map.size); // 2
+
+Explanation:
+------------
+
+1. set() adds or updates a key-value pair.
+2. get() returns the value of a key.
+3. has() checks whether a key exists.
+4. delete() removes a key.
+5. size returns the total number of entries.
+
+Use of Map:
+-----------
+
+- When we need key-value pairs.
+- When keys can be different data types.
+- When we need to maintain insertion order.
+
+
+2. SET
+======
+
+What is Set?
+------------
+
+- Set stores unique values.
+- Duplicate values are not allowed.
+- Maintains the insertion order.
+- Values can be of any data type.
+
+Example:
+--------
+
+const numbers = new Set();
+
+numbers.add(10);
+numbers.add(20);
+numbers.add(30);
+numbers.add(10);
+
+console.log(numbers);
+
+// Output: Set(3) {10, 20, 30}
+
+console.log(numbers.has(20)); // true
+
+numbers.delete(20);
+
+console.log(numbers.size); // 2
+
+Explanation:
+------------
+
+1. add() adds a new value.
+2. Duplicate values are automatically ignored.
+3. has() checks whether a value exists.
+4. delete() removes a value.
+5. size returns the total number of unique values.
+
+Use of Set:
+-----------
+
+- Removing duplicate values from an array.
+- Storing unique items.
+- Checking whether a value already exists.
+
+Example: Remove duplicates from an array
+-----------------------------------------
+
+const numbers = [10, 20, 10, 30, 20];
+
+const uniqueNumbers = [...new Set(numbers)];
+
+console.log(uniqueNumbers);
+
+// Output: [10, 20, 30]
+
+
+3. WEAKMAP
+==========
+
+What is WeakMap?
+----------------
+
+- WeakMap stores data in key-value pairs.
+- Keys must be objects or non-registered symbols.
+- Values can be of any data type.
+- It holds object keys weakly.
+- It is not iterable.
+- It does not have a size property.
+
+Example:
+--------
+
+let user = {
+    name: 'Piyush'
+};
+
+const weakMap = new WeakMap();
+
+weakMap.set(user, 'Developer');
+
+console.log(weakMap.get(user)); // Developer
+
+console.log(weakMap.has(user)); // true
+
+weakMap.delete(user);
+
+console.log(weakMap.has(user)); // false
+
+Explanation:
+------------
+
+1. WeakMap stores key-value pairs.
+2. The key must be an object or a non-registered symbol.
+3. get() returns the value associated with a key.
+4. set() adds or updates an entry.
+5. has() checks whether a key exists.
+6. delete() removes an entry.
+7. If an object key is no longer referenced anywhere else,
+   it can be garbage collected.
+
+Use of WeakMap:
+---------------
+
+- Storing private data related to objects.
+- Managing object-specific metadata.
+- Avoiding unnecessary object references that prevent garbage
+  collection.
+
+
+4. WEAKSET
+==========
+
+What is WeakSet?
+----------------
+
+- WeakSet stores only objects.
+- Duplicate object references are not stored.
+- It holds objects weakly.
+- It is not iterable.
+- It does not have a size property.
+- Objects can be garbage collected when no other strong
+  references to them exist.
+
+Example:
+--------
+
+let user1 = {
+    name: 'Piyush'
+};
+
+let user2 = {
+    name: 'Rahul'
+};
+
+const weakSet = new WeakSet();
+
+weakSet.add(user1);
+weakSet.add(user2);
+
+console.log(weakSet.has(user1)); // true
+
+weakSet.delete(user1);
+
+console.log(weakSet.has(user1)); // false
+
+Explanation:
+------------
+
+1. add() adds an object.
+2. has() checks whether an object exists.
+3. delete() removes an object.
+4. Only objects and non-registered symbols can be stored
+   in modern JavaScript WeakSet implementations.
+5. Objects are held weakly and can be garbage collected
+   when no other strong references exist.
+
+Use of WeakSet:
+---------------
+
+- Tracking objects that have already been processed.
+- Checking whether an object belongs to a particular group.
+- Tracking object references without preventing garbage
+  collection.
+
+
+DIFFERENCE BETWEEN MAP, SET, WEAKMAP AND WEAKSET
+================================================
+
+MAP:
+----
+- Stores key-value pairs.
+- Keys can be any data type.
+- Iterable.
+- Has size property.
+- Holds keys strongly.
+
+SET:
+----
+- Stores unique values.
+- Values can be any data type.
+- Iterable.
+- Has size property.
+- Holds values strongly.
+
+WEAKMAP:
+--------
+- Stores key-value pairs.
+- Keys must be objects or non-registered symbols.
+- Not iterable.
+- No size property.
+- Holds keys weakly.
+
+WEAKSET:
+--------
+- Stores unique objects.
+- Stores objects or non-registered symbols.
+- Not iterable.
+- No size property.
+- Holds values weakly.
+
+
+IMPORTANT INTERVIEW POINTS
+==========================
+
+1. Map stores key-value pairs, while Set stores unique values.
+
+2. WeakMap stores key-value pairs with weakly held keys.
+
+3. WeakSet stores objects with weak references.
+
+4. Map and Set are iterable, but WeakMap and WeakSet are not.
+
+5. Map and Set have a size property, but WeakMap and
+   WeakSet do not.
+
+6. WeakMap and WeakSet help avoid keeping objects alive
+   only because they are stored in these collections.
+
+
+
+
+## EXPLAIN DEBOUNCING AND THROTTLING IN JAVASCRIPT
+=====================================================
+
+
+1. DEBOUNCING
+=============
+
+What is Debouncing?
+-------------------
+
+Debouncing means executing a function only after the user
+stops performing an action for a specific amount of time.
+
+- If the user performs an action repeatedly, the timer resets.
+- The function executes only after the user stops.
+- Useful for search inputs and API calls.
+
+Example: Search Input
+---------------------
+
+function debounce(callback, delay) {
+    let timer;
+
+    return function (...args) {
+        clearTimeout(timer);
+
+        timer = setTimeout(() => {
+            callback(...args);
+        }, delay);
+    };
+}
+
+const search = debounce((value) => {
+    console.log("API Called:", value);
+}, 500);
+
+search("R");
+search("Re");
+search("React");
+
+// Output:
+// API Called: React
+
+Explanation:
+------------
+
+1. Every time the user types, the timer resets.
+2. clearTimeout() cancels the previous timer.
+3. setTimeout() starts a new timer.
+4. The API call executes only after 500ms of inactivity.
+
+Real-time Example:
+------------------
+
+When typing in a search box, we don't want to call the API
+after every key press. We wait until the user stops typing.
+
+
+2. THROTTLING
+=============
+
+What is Throttling?
+-------------------
+
+Throttling means executing a function at most once within
+a specified time interval, even if the user performs an
+action repeatedly.
+
+- Limits how frequently a function executes.
+- Does not execute on every event.
+- Useful for scroll and resize events.
+
+Example: Scroll Event
+---------------------
+
+function throttle(callback, delay) {
+    let lastCall = 0;
+
+    return function (...args) {
+        const now = Date.now();
+
+        if (now - lastCall >= delay) {
+            lastCall = now;
+            callback(...args);
+        }
+    };
+}
+
+const handleScroll = throttle(() => {
+    console.log("Scroll Event Called");
+}, 1000);
+
+window.addEventListener("scroll", handleScroll);
+
+Explanation:
+------------
+
+1. Date.now() gets the current time.
+2. lastCall stores the time of the previous execution.
+3. The function executes only if the specified delay
+   has passed.
+4. It limits execution to once per second.
+
+Real-time Example:
+------------------
+
+When scrolling a webpage, the scroll event fires many times.
+Throttling limits the function execution to once per second.
+
+
+DIFFERENCE BETWEEN DEBOUNCING AND THROTTLING
+============================================
+
+Debouncing:
+- Executes after the user stops performing an action.
+- Waits for inactivity.
+- Timer resets on every event.
+- Example: Search input and API calls.
+
+Throttling:
+- Executes at controlled time intervals.
+- Limits function execution frequency.
+- Does not wait for the user to stop.
+- Example: Scroll and resize events.
+
+
+IMPORTANT INTERVIEW POINT
+=========================
+
+Debouncing:
+Wait until the user stops typing, then execute.
+
+Throttling:
+Execute at controlled time intervals while the user
+continues performing an action.
+
+
+
 
 ## 6. What is Memoization in JavaScript?
 
@@ -2512,4 +3465,437 @@ console.log(add(10)); // Calculating... 20
 
 
 
+## What is Cross-Site Scripting (XSS) and how can you prevent it?
+Cross-Site Scripting (XSS) is a security vulnerability that allows attackers to inject malicious scripts into web pages viewed by other users. This can lead to data theft, session hijacking, and other malicious activities. To prevent XSS, you should validate and sanitize user inputs, use Content Security Policy (CSP), and escape data before rendering it in the browser.
+
+
+## Explain the concept of Cross-Site Request Forgery (CSRF) and its mitigation techniques
+====================================================================================
+
+Cross-Site Request Forgery (CSRF) is an attack where a malicious website tricks a user’s
+browser into making an unwanted request to another site where the user is
+authenticated. This can lead to unauthorized actions being performed on behalf of the
+user. Mitigation techniques include using anti-CSRF tokens, SameSite cookies, and
+ensuring proper CORS configurations.
+
+
+
+## Explain the concept of Content Security Policy (CSP) and how it enhances security
+====================================================================================
+
+Content Security Policy (CSP) is a security feature that helps prevent various types of attacks, such as Cross-Site Scripting (XSS) and data injection attacks, by specifying which content sources are trusted. It works by allowing developers to define a whitelist of trusted sources for content like scripts, styles, and images. This is done through HTTP headers or meta tags. For example, you can use the 
+Content-Security-Policy header to specify that only scripts from your own domain should be executed
+
+
+
+What are some tools and techniques for identifying security vulnerabilities in JavaScript code?
+====================================================================================
+To identify security vulnerabilities in JavaScript code, you can use static code analysis tools like ESLint with security plugins, dynamic analysis tools like OWASP ZAP, and dependency checkers like npm audit. Additionally, manual code reviews and adhering to secure coding practices are essential techniques.
+
+
+
+## Explain what a single page app is and how to make one SEO-friendly
+=============================================================================
+
+A single page application (SPA) is a web application that loads a single HTML page and dynamically updates content as the user interacts with the app. This approach provides a more fluid user experience but can be challenging for SEO because search engines may not execute JavaScript to render content. To make an SPA SEO-friendly, you can use server-side rendering (SSR) or static site generation (SSG) to ensure that search engines can index your content. Tools like Next.js for React or Nuxt.js for Vue.js can help achieve this.
+
+
+
+SECURE AUTHENTICATION AND AUTHORIZATION
+========================================
+
+How can you implement secure authentication and authorization
+in JavaScript applications?
+
+Authentication:
+----------------
+
+Authentication verifies the identity of a user.
+
+- Use HTTPS to encrypt data during transmission.
+- Use secure token-based authentication (JWT).
+- Validate tokens on the server side.
+- Store tokens securely using HttpOnly, Secure cookies.
+- Use OAuth for third-party authentication.
+
+Authorization:
+--------------
+
+Authorization determines what an authenticated user
+is allowed to access.
+
+- Implement Role-Based Access Control (RBAC).
+- Assign roles like Admin, Manager and User.
+- Give permissions based on user roles.
+- Always validate permissions on the server side.
+
+
+SAME-ORIGIN POLICY
+==================
+
+What is Same-Origin Policy?
+
+Same-Origin Policy is a browser security mechanism that
+prevents scripts on one website from accessing data from
+another website without permission.
+
+An origin consists of three parts:
+
+1. Protocol (HTTP or HTTPS)
+2. Domain (example.com)
+3. Port (3000, 8080, etc.)
+
+Example:
+--------
+
+http://example.com
+
+Cannot directly access data from:
+
+http://anotherdomain.com
+
+Because both websites have different origins.
+
+Purpose:
+--------
+
+- Prevents unauthorized access to website data.
+- Protects users from malicious scripts.
+- Improves browser security.
+
+
+JAVASCRIPT GARBAGE COLLECTION
+=============================
+
+What is Garbage Collection?
+
+Garbage Collection is an automatic memory management
+mechanism in JavaScript.
+
+It automatically removes objects and variables that are
+no longer reachable or needed by the program.
+
+Purpose:
+--------
+
+- Frees unused memory.
+- Helps prevent memory wastage.
+- Manages memory automatically.
+
+Common Garbage Collection Algorithms:
+--------------------------------------
+
+1. Mark-and-Sweep Algorithm
+2. Generational Garbage Collection
+
+
+1. MARK-AND-SWEEP ALGORITHM
+===========================
+
+It works in two phases:
+
+Marking Phase:
+--------------
+
+- Garbage collector starts from root objects.
+- Root objects include global variables and currently
+  executing function references.
+- It marks all reachable objects as in-use.
+
+Sweeping Phase:
+---------------
+
+- Garbage collector checks all objects in memory.
+- It removes objects that are not marked.
+- These objects are considered unreachable.
+- The memory is freed for future use.
+
+
+2. GENERATIONAL GARBAGE COLLECTION
+==================================
+
+- Divides objects into different generations based
+  on their age.
+- New objects are placed in the young generation.
+- Objects that survive garbage collection may move
+  to the old generation.
+- Collects short-lived objects more frequently.
+- Helps improve memory management performance.
+
+
+
+JAVASCRIPT FUNCTION CONCEPTS
+============================
+
+
+1. FIRST-CLASS FUNCTIONS
+=======================
+
+What are First-Class Functions?
+-------------------------------
+
+In JavaScript, functions are treated as values.
+
+It means we can:
+- Store functions in variables.
+- Pass functions as arguments to other functions.
+- Return functions from other functions.
+
+Example:
+--------
+
+const greet = function() {
+    return "Hello";
+};
+
+function execute(callback) {
+    console.log(callback());
+}
+
+execute(greet);
+
+// Output: Hello
+
+Explanation:
+------------
+
+1. We store a function inside the greet variable.
+2. We pass greet as an argument to execute().
+3. execute() calls the received function.
+
+Use:
+----
+
+- Callbacks
+- Higher-Order Functions
+- Functional Programming
+
+
+2. PURE VS IMPURE FUNCTIONS
+===========================
+
+What is a Pure Function?
+-----------------------
+
+A pure function always returns the same output for the
+same input and does not modify external data or state.
+
+Example:
+--------
+
+function add(a, b) {
+    return a + b;
+}
+
+console.log(add(10, 20)); // 30
+console.log(add(10, 20)); // 30
+
+Explanation:
+------------
+
+- Same input always gives the same output.
+- Does not modify external variables.
+- Does not produce side effects.
+
+
+What is an Impure Function?
+---------------------------
+
+An impure function may return different outputs for the
+same input or modify external data.
+
+Example:
+--------
+
+let count = 0;
+
+function increment() {
+    count++;
+    return count;
+}
+
+console.log(increment()); // 1
+console.log(increment()); // 2
+
+Explanation:
+------------
+
+- Modifies an external variable.
+- Output depends on external state.
+- Produces a side effect.
+
+
+Difference:
+-----------
+
+Pure Function:
+- Same input gives the same output.
+- Does not modify external state.
+- No side effects.
+
+Impure Function:
+- Output may depend on external state.
+- Can modify external data.
+- Can produce side effects.
+
+
+3. FUNCTION RETURNING ANOTHER FUNCTION
+======================================
+
+What does it mean?
+------------------
+
+In JavaScript, a function can return another function.
+
+The returned function can access variables from its
+outer function using closures.
+
+Example:
+--------
+
+function outerFunction() {
+    let message = "Hello";
+
+    return function innerFunction() {
+        console.log(message);
+    };
+}
+
+const result = outerFunction();
+
+result();
+
+// Output: Hello
+
+Explanation:
+------------
+
+1. outerFunction() returns innerFunction.
+2. The returned function is stored in result.
+3. innerFunction() remembers the outer variable message.
+4. Even after outerFunction() finishes, the returned
+   function can access message.
+
+Use:
+----
+
+- Closures
+- Data Privacy
+- Function Factories
+- Reusable Functions
+
+
+4. PARTIAL APPLICATION
+======================
+
+What is Partial Application?
+----------------------------
+
+Partial Application means creating a new function by
+fixing some arguments of an existing function.
+
+Example:
+--------
+
+function multiply(a, b, c) {
+    return a * b * c;
+}
+
+function partialMultiply(a) {
+    return function(b, c) {
+        return multiply(a, b, c);
+    };
+}
+
+const multiplyBy2 = partialMultiply(2);
+
+console.log(multiplyBy2(3, 4));
+
+// Output: 24
+
+Explanation:
+------------
+
+1. multiply() accepts three arguments.
+2. partialMultiply() fixes the first argument as 2.
+3. It returns another function that accepts the remaining
+   two arguments.
+4. We can reuse multiplyBy2() with different values.
+
+Use:
+----
+
+- Reusing functions.
+- Creating functions with fixed arguments.
+- Reducing repeated code.
+
+
+5. FACTORY FUNCTION
+===================
+
+What is a Factory Function?
+---------------------------
+
+A Factory Function is a normal function that creates and
+returns objects.
+
+It helps create multiple objects with the same structure
+but different data.
+
+Example:
+--------
+
+function createUser(name, age) {
+    return {
+        name: name,
+        age: age,
+
+        greet: function() {
+            return "Hello " + this.name;
+        }
+    };
+}
+
+const user1 = createUser("Piyush", 24);
+const user2 = createUser("Rahul", 25);
+
+console.log(user1.name);       // Piyush
+console.log(user2.name);       // Rahul
+console.log(user1.greet());    // Hello Piyush
+
+Explanation:
+------------
+
+1. createUser() accepts name and age.
+2. It creates and returns a new object.
+3. We call it multiple times to create different objects.
+4. Each object has its own name and age.
+
+Use:
+----
+
+- Creating multiple similar objects.
+- Reusing object creation logic.
+- Encapsulation using closures.
+
+
+IMPORTANT INTERVIEW POINTS
+==========================
+
+1. First-Class Functions:
+   Functions can be stored, passed and returned like values.
+
+2. Pure Function:
+   Same input always produces the same output without
+   modifying external state.
+
+3. Function Returning Another Function:
+   A function returns another function, often using closures.
+
+4. Partial Application:
+   Fixes some arguments of an existing function to create
+   a new function.
+
+5. Factory Function:
+   A function that creates and returns objects.
 
