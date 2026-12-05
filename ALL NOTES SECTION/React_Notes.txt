@@ -66,6 +66,26 @@ DOM (Document Object Model)
 ## What is the difference between state and props in React?
 ==============================================================
 
+
+props
+--------
+-Props are inputs to components.
+-Props stand for properties and is a special keyword in React.
+-Attributes on Components get converted into an object called Props.
+-Helps to Pass custom data to a component.
+-props are used to pass data and methods from a parent component to a child component.
+-data with props are being passed in a uni-directional flow. (one way from parent to child).
+-We can pass props to any component as we declare attributes for any HTML tag
+ <ChildComponent someAttribute={value} anotherAttribute={value}/>
+-React props passed with just their name have a value of true.
+ <myComponent showTitle={true}> 
+ <myComponent showTitle> 
+
+1.They are immutable. data coming from the parent should not be changed by child components. we will get an error if you try to change their value.
+2.data with props are being passed in a uni-directional flow. (one way from parent to child)
+
+
+
 		Props        		  vs 					State
 =======================================================================
 1. Props are immutable.					1. State is mutable/modifiable.
@@ -74,6 +94,44 @@ DOM (Document Object Model)
 3. communicate between components		3. rendering dynamic changes
 4. props - Functional Comp				4. useState()      - Functional Comp
    this.props - class comp		  		   this.state={}   - Class Comp
+
+
+
+
+
+Prop Drilling
+=============
+-Prop drilling is the process in a React app where props are passed from one component to another by going through other parts that do not need the data, but only help in passing it through the intermediate components.
+-The problem with this approach is that most of the components through which this data is passed have no actual need for this data. 
+-They are simply used as mediums for transporting this data to its destination component.
+-as the components are forced to take in unrelated data and pass it to the next component, until it reaches its destination. This can cause major issues with component reusability and app performance.
+-This Problem Can be avoided by using concepts like 'Context API' & 'REDUX'
+
+
+
+Lifting State Up
+==================
+-Moving state from child components to a common parent, and then passing:
+-data (state) via props functions (handlers)
+ via props to child components.
+--Why we do this
+-Multiple child components need the same data We want a single source of truth Child components stay simple & reusable
+
+function Parent() {
+  const [count, setCount] = useState(0);
+
+  const increment = () => {
+    setCount(count + 1);
+  };
+
+  return (
+    <div>
+      <ChildA count={count} />
+      <ChildB increment={increment} />
+    </div>
+  );
+}
+
 
 
 
@@ -1278,4 +1336,2470 @@ Best practices:
 -Use hydrate only with server-rendered HTML.
 -Avoid calling render on server-rendered content, as it may replace the HTML and lose SSR benefits.  
 
+
+
+## Explain the difference between useEffect cleanup and componentWillUnmount in class components.
+===================================================================================================
+Both handle cleaning up resources, but they belong to different paradigms.
+
+-componentWillUnmount is a lifecycle method used in class components to clean
+up things like timers or subscriptions before the component is removed.
+
+class Timer extends React.Component {
+   componentDidMount() {
+      this.interval = setInterval(() => console.log('tick'), 1000);
+   }
+   componentWillUnmount() {
+      clearInterval(this.interval);
+   }
+   render() {
+      return <div>Timer running</div>;
+   }
+}
+
+-useEffect with a return function acts similarly in functional components. The
+cleanup runs when the component unmounts or before the effect runs again.
+
+import { useEffect } from 'react';
+function Timer() {
+   useEffect(() => {
+      const interval = setInterval(() => console.log('tick'), 1000);
+      return () => clearInterval(interval);
+   }, []);
+   return <div>Timer running</div>;
+}
+
+Key differences:
+-----------------
+-componentWillUnmount only runs when the component is about to be removed.
+-useEffect cleanup can run before the next effect, depending on dependencies.
+
+
+## How would you implement a React component that subscribes to an external data source and cleans up correctly?
+==================================================================================================================
+A component subscribing to an external service (e.g., WebSocket, API polling) must manage subscriptions and clean them up when the component unmounts.
+
+Example: WebSocket Subscription
+---------------------------------
+import { useState, useEffect } from 'react';
+function Chat() {
+   const [messages, setMessages] = useState([]);
+   useEffect(() => {
+      const socket = new WebSocket('wss://chat.example.com');
+      socket.onmessage = (event) => {
+         setMessages((prev) => [...prev, event.data]);
+      };
+      return () => {
+         socket.close();
+      };
+   }, []);
+   return (
+      <div>
+         {messages.map((msg, index) => <div key={index}>{msg}</div>)}
+      </div>
+   )
+}
+
+Best practices:
+-----------------
+-Always close subscriptions in the cleanup function.
+-Avoid stale closures by using functional updates when setting state.
+-Use dependency arrays carefully to prevent unwanted resubscriptions.
+
+
+
+## What is the difference between React server components and client components?
+==================================================================================
+React Server Components (RSC) allow parts of the UI to be rendered on the server without sending unnecessary JavaScript to the client, improving performance.
+
+1. Server Components
+----------------------
+Definition: Server Components are React components that execute on the server. They are useful for fetching data, accessing databases, and rendering static or dynamic content.
+
+Key points:
+------------
+- Render on the server.
+- Default component type in Next.js App Router.
+- Cannot use client-side hooks like useState, useEffect, or useRef.
+- Cannot use event handlers like onClick and onChange.
+- Can directly fetch data from APIs or databases.
+- Reduce JavaScript sent to the browser.
+- Good for SEO and performance.
+
+Example:
+----------
+
+// Server Component (default in Next.js)
+
+export default async function UserList() {
+  const response = await fetch(
+    'https://jsonplaceholder.typicode.com/users'
+  );
+
+  const users = await response.json();
+
+  return (
+    <div>
+      <h2>User List</h2>
+
+      <ul>
+        {users.map((user) => (
+          <li key={user.id}>
+            {user.name}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+Explanation:
+-------------
+- API request executes on the server.
+- Data is fetched before rendering the component.
+- HTML is sent to the browser.
+- No client-side JavaScript is required for this component's interactivity because it has none.
+
+2. Client Components
+----------------------
+Definition: Client Components are components that execute in the browser for handling user interactions, state management, and lifecycle-related functionality.
+
+To create a Client Component, we use the 'use client' directive at the top of the file.
+
+Key points:
+------------
+- Supports React hooks like useState, useEffect, useRef, etc.
+- Supports event handlers like onClick, onChange, etc.
+- Handles user interactions.
+- Supports browser APIs like localStorage and window inside appropriate client-side code.
+- Adds JavaScript to the client bundle.
+- Useful for forms, buttons, modals, dropdowns, and interactive UI.
+
+Example:
+---------
+'use client';
+
+import { useState } from 'react';
+
+export default function AddUser() {
+  const [name, setName] = useState('');
+
+  const handleAdd = () => {
+    alert(`User Added: ${name}`);
+    setName('');
+  };
+
+  return (
+    <div>
+      <h2>Add User</h2>
+
+      <input
+        type="text"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="Enter username"
+      />
+
+      <button onClick={handleAdd}>
+        Add User
+      </button>
+    </div>
+  );
+}
+
+
+Explanation:
+-------------
+- use client tells Next.js that this component belongs to the client-side component boundary.
+- useState manages the input value.
+- onChange handles input changes.
+- onClick handles button clicks.
+
+
+
+3. Server Components vs Client Components
+-------------------------------------------
+
+Feature             Server Components             Client Components
+--------------------------------------------------------------------------------
+Rendering           Server                         Browser (with initial server
+                                                   prerendering in Next.js)
+
+Hooks               No client hooks                Full React hooks support
+
+State               No local React state           Supports state
+
+Event Handlers      Not supported                  Supported
+
+Data Fetching       Direct server-side fetching    Client-side fetching supported
+
+Bundle Size         No component JS sent           Adds component JS to bundle
+                    for hydration
+
+Database Access     Direct server access           Through APIs / Server Actions
+
+SEO                 Good                           Also supports SEO through
+                                                   prerendering
+
+Use Case            Static content, data           Forms, buttons, interactions
+                    fetching
+--------------------------------------------------------------------------------
+
+
+
+
+## How do you prevent unnecessary re-renders in React components?
+====================================================================
+
+How to Avoid Unnecessary Re-renders in React
+------------------------------------------------
+
+Unnecessary re-renders can slow down React applications.
+We can improve performance using the following techniques:
+
+1. React.memo
+   - Wrap components with React.memo.
+   - Prevents re-rendering when props have not changed.
+   - Useful for components receiving the same props.
+
+2. useMemo and useCallback
+   - useMemo memoizes calculated values.
+   - useCallback memoizes function references.
+   - Helps avoid unnecessary recalculations and child re-renders.
+
+3. Manage State Wisely
+   - Avoid storing unrelated data in shared state.
+   - Keep state close to the component where it is needed.
+   - Avoid unnecessary state updates.
+
+4. Split State into Smaller Parts
+   - Divide large state into smaller independent states.
+   - Localize state wherever possible.
+   - Helps limit unnecessary component updates.
+
+5. Use Selectors and Context Wisely
+   - Avoid passing large objects unnecessarily.
+   - Use selectors to subscribe to only the required state.
+   - Split Context based on different responsibilities.
+   - Prevent unrelated components from re-rendering.
+
+Conclusion:
+Use React.memo, useMemo, useCallback, proper state management,
+and component composition to reduce unnecessary re-renders
+and improve application performance.
+
+
+
+## What is React.memo and When Should You Use It?
+====================================================
+
+Definition:
+React.memo is a Higher-Order Component (HOC) that helps prevent
+unnecessary re-renders of functional components.
+
+- It memoizes the rendered result of a component.
+- It performs a shallow comparison of previous and next props.
+- If props have not changed, React can skip re-rendering the component.
+- If props change, the component re-renders.
+
+Syntax:
+const MemoizedComponent = React.memo(Component);
+
+Example:
+-------------------------------------------
+
+import React, { useState } from 'react';
+
+const Child = React.memo(({ name }) => {
+    console.log('Child rendered');
+
+    return <div>Hello, {name}!</div>;
+});
+
+function Parent() {
+    const [count, setCount] = useState(0);
+    const [name, setName] = useState("Alice");
+
+    return (
+        <div>
+            <Child name={name} />
+
+            <button onClick={() => setCount(count + 1)}>
+                Increment Count
+            </button>
+        </div>
+    );
+}
+
+export default Parent;
+
+Explanation:
+- Parent has two states: count and name.
+- Clicking the Increment Count button updates count.
+- Parent component re-renders.
+- Child does not re-render because its name prop has not changed.
+- React.memo skips the Child re-render because the props
+  are the same.
+
+When to Use React.memo:
+-------------------------------------------
+
+1. When a component receives props that do not change frequently.
+
+2. When a functional component is expensive to render.
+
+3. When parent components re-render frequently but child props
+   remain unchanged.
+
+4. When optimizing large lists or reusable components,
+   provided profiling shows a performance benefit.
+
+Important Points:
+-------------------------------------------
+
+- React.memo is a Higher-Order Component (HOC).
+- It performs shallow comparison of props by default.
+- It does not prevent re-renders caused by the component's
+  own state updates or consumed context updates.
+- It is a performance optimization, not a guarantee.
+
+Conclusion:
+React.memo helps optimize React performance by skipping
+unnecessary component re-renders when props remain unchanged.
+
+
+
+
+## Difference Between React.memo and useMemo ?
+==================================================
+
+Definition:
+Both React.memo and useMemo are used for memoization,
+but they work in different ways and different contexts.
+
+1. React.memo
+-------------------------------------------
+
+- React.memo is a Higher-Order Component (HOC).
+- It memoizes a functional component's rendered output.
+- It performs a shallow comparison of previous and next props.
+- If props have not changed, it skips the unnecessary re-render.
+
+Purpose:
+Avoid unnecessary re-renders of child components.
+
+Syntax:
+const MemoizedComponent = React.memo(Component);
+
+
+2. useMemo
+-------------------------------------------
+
+- useMemo is a React Hook.
+- It memoizes the result of a calculation.
+- It recalculates the value only when its dependencies change.
+- Helps avoid expensive recalculations during rendering.
+
+Purpose:
+Avoid unnecessary recalculations inside a component.
+
+Syntax:
+const memoizedValue = useMemo(() => {
+    return calculation;
+}, [dependencies]);
+
+
+3. Difference Between React.memo and useMemo
+-------------------------------------------
+
+Feature          React.memo                 useMemo
+---------------------------------------------------------------
+What it          Component's rendered       Result of a
+memoizes         output                     calculation
+
+Where used       Wraps functional           Inside functional
+                 components                 components
+
+Type             Higher-Order Component     React Hook
+
+Purpose          Avoid unnecessary          Avoid unnecessary
+                 component re-renders       recalculations
+
+Comparison       Shallow comparison         Dependency comparison
+                 of props                   using Object.is
+
+Returns          Memoized component         Memoized value
+
+
+4. Example Using useMemo
+-------------------------------------------
+
+import React, { useMemo } from 'react';
+
+function Parent({ count }) {
+
+    const expensiveValue = useMemo(() => {
+        console.log('Calculating...');
+
+        return count * 2;
+
+    }, [count]);
+
+    return (
+        <div>
+            Result: {expensiveValue}
+        </div>
+    );
+}
+
+Explanation:
+- useMemo calculates count * 2.
+- The result is stored (memoized).
+- If count changes, the calculation runs again.
+- If count remains the same, React reuses the previous value.
+
+5. When to Use
+-------------------------------------------
+
+React.memo:
+- When you want to avoid unnecessary re-renders of child components.
+- When components receive the same props frequently.
+- When a component is expensive to render.
+
+useMemo:
+- When you have expensive calculations inside a component.
+- When you want to avoid recalculating values unnecessarily.
+- When you need to maintain a stable object or array reference
+  between renders.
+
+Conclusion:
+React.memo memoizes a component to reduce unnecessary re-renders,
+whereas useMemo memoizes a calculated value to avoid unnecessary
+recalculations.
+
+
+
+
+## What is the React Event System and How Is It Different from Native DOM Events?
+====================================================================================
+
+Definition:
+------------
+React uses a Synthetic Event system that wraps native DOM events
+to provide consistent event handling across different browsers.
+
+Key Features of React Event System:
+-------------------------------------------
+
+1. Cross-Browser Compatibility
+   - React normalizes events to work consistently across browsers.
+   - Developers don't need to handle browser-specific differences
+     manually.
+
+2. Event Delegation
+   - React uses event delegation to handle events efficiently.
+   - Most supported events are handled through event listeners
+     attached to the React root container.
+   - Reduces the need for individual event listeners on every element.
+
+3. Consistent Event Object
+   - React provides a SyntheticEvent object.
+   - It wraps the native browser event.
+   - Provides consistent properties and methods across browsers.
+
+Example:
+-------------------------------------------
+
+function Button() {
+
+    const handleClick = (event) => {
+        console.log('Button clicked!', event.type);
+    };
+
+    return (
+        <button onClick={handleClick}>
+            Click Me
+        </button>
+    );
+}
+
+Explanation:
+- onClick handles the button click event.
+- React passes a SyntheticEvent object to handleClick.
+- event.type returns the event type (click).
+
+Difference Between React Events and Native DOM Events:
+-------------------------------------------
+
+Feature              React Events           Native DOM Events
+----------------------------------------------------------------
+Event Object         SyntheticEvent         Native Event
+
+Compatibility        Normalized across      Browser-dependent
+                     browsers
+
+Event Handling       JSX event handlers     addEventListener()
+
+Event Naming         camelCase              lowercase
+
+Event Delegation     Mostly handled         Depends on where
+                     at React root          listeners are attached
+
+Example              onClick={handleClick}  addEventListener('click',
+                                            handleClick)
+
+
+Common Pitfalls:
+-------------------------------------------
+
+1. Event Pooling
+   - Older React versions used event pooling.
+   - Modern React (React 17+) on the web no longer pools
+     SyntheticEvent objects.
+   - We don't need event.persist() in modern React.
+
+2. Browser-Specific Properties
+   - Avoid assuming every browser supports the same
+     non-standard event properties.
+   - Use standard event properties whenever possible.
+
+Conclusion:
+React's Synthetic Event system provides a consistent way to
+handle events across browsers. It simplifies event handling
+through normalized event objects and event delegation.
+
+
+
+## What Are Custom Hooks and Why Should You Use Them?
+=======================================================
+Definition:
+Custom Hooks are reusable JavaScript functions built on top
+of React's built-in hooks (useState, useEffect, useRef, etc.).
+
+- They allow us to reuse stateful logic across multiple components.
+- Custom Hook names must start with "use".
+- They help separate business logic from UI components.
+- They can use other built-in hooks and custom hooks.
+
+Example: useWindowWidth
+-------------------------------------------
+
+import { useState, useEffect } from 'react';
+
+function useWindowWidth() {
+
+    const [width, setWidth] = useState(window.innerWidth);
+
+    useEffect(() => {
+
+        const handleResize = () => {
+            setWidth(window.innerWidth);
+        };
+
+        window.addEventListener('resize', handleResize);
+
+        return () => {
+            window.removeEventListener('resize', handleResize);
+        };
+
+    }, []);
+
+    return width;
+}
+
+
+Using Custom Hook in Component:
+-------------------------------------------
+
+function Component() {
+
+    const width = useWindowWidth();
+
+    return (
+        <div>
+            Window width is {width}px
+        </div>
+    );
+}
+
+
+Explanation:
+-------------------------------------------
+
+1. useWindowWidth is a custom hook.
+2. useState stores the current window width.
+3. useEffect adds a resize event listener.
+4. Whenever the window size changes, handleResize updates
+   the width state.
+5. The updated width is returned from the custom hook.
+6. The component uses the returned width to display the value.
+7. The cleanup function removes the event listener when
+   the component unmounts.
+
+Why Should We Use Custom Hooks?
+-------------------------------------------
+
+1. Code Reusability
+   - Avoid repeating the same logic across multiple components.
+   - Reuse common functionality wherever required.
+
+2. Maintainability
+   - Keep application logic organized.
+   - Changes can be made in one place.
+
+3. Readability
+   - Make component code cleaner and easier to understand.
+
+4. Separation of Concerns
+   - Separate business logic from UI rendering.
+   - Keep components focused on displaying the UI.
+
+5. Easy Testing
+   - Stateful logic can be tested independently using
+     suitable React testing tools.
+
+Real-Time Examples:
+-------------------------------------------
+
+- useFetch()        - Handle API calls.
+- useWindowWidth()  - Track browser window width.
+- useDebounce()     - Delay function execution.
+- useLocalStorage() - Manage local storage.
+- useAuth()         - Manage authentication-related logic.
+
+Important Points:
+-------------------------------------------
+
+- Custom Hooks are normal JavaScript functions.
+- Their names must start with "use".
+- They can use React built-in hooks.
+- Each component calling a custom hook gets its own
+  independent hook state.
+- Custom Hooks share logic, not state automatically.
+- They must follow the Rules of Hooks.
+
+Conclusion:
+Custom Hooks help us reuse stateful logic, reduce code
+duplication, improve maintainability, and keep React
+components clean and readable.
+
+
+
+
+## What Is Time Slicing in React and Why Is It Important?
+===========================================================
+
+Definition:
+Time Slicing is a rendering technique introduced with React Fiber
+that allows React to split rendering work into smaller chunks
+instead of performing all work at once.
+
+- It helps keep the UI responsive.
+- Prevents long rendering tasks from blocking user interactions.
+- Allows React to prioritize important updates.
+- Improves the user experience during complex rendering.
+
+How Does Time Slicing Work?
+-------------------------------------------
+
+1. React receives multiple state updates.
+2. React prioritizes urgent updates, such as user interactions.
+3. Non-urgent rendering work can be paused and resumed.
+4. React gives the browser an opportunity to handle other tasks.
+5. React continues the remaining rendering work when appropriate.
+
+Example:
+-------------------------------------------
+
+Consider an application rendering thousands of items.
+
+- Rendering a large list can create heavy rendering work.
+- Without proper optimization, the UI may become unresponsive.
+- React can prioritize urgent updates over non-urgent rendering.
+- This helps keep user interactions responsive.
+
+Important React Features:
+-------------------------------------------
+
+1. useTransition
+   - Marks state updates as non-urgent.
+   - Keeps urgent interactions responsive.
+
+2. useDeferredValue
+   - Defers updating a value until more urgent rendering work
+     is completed.
+
+3. Suspense
+   - Helps handle loading states while waiting for content.
+   - It is not itself a time-slicing mechanism.
+
+4. React.lazy
+   - Loads components only when they are needed.
+   - Helps reduce initial JavaScript loading.
+
+Benefits:
+-------------------------------------------
+
+1. Smoother animations and interactions.
+2. Keeps the UI responsive during heavy rendering.
+3. Prioritizes urgent user interactions.
+4. Helps improve the user experience.
+5. Allows React to interrupt and resume rendering work.
+
+Limitations:
+-------------------------------------------
+
+1. Not all JavaScript execution is automatically time sliced.
+2. Developers need to structure updates and use appropriate
+   React features.
+3. Long-running synchronous JavaScript functions cannot
+   automatically be interrupted by React.
+4. Time slicing does not make expensive calculations faster;
+   it helps schedule rendering work.
+
+Conclusion:
+Time Slicing allows React to divide rendering work into
+smaller units, prioritize urgent updates, and keep the UI
+responsive during complex rendering tasks.
+
+
+
+## How Would You Implement Optimistic UI Updates in React?
+=============================================================
+
+Definition:
+Optimistic UI Updates is a technique in React where we update
+the UI immediately after a user action, assuming that the
+server request will succeed.
+
+- The UI updates without waiting for the API response.
+- If the API succeeds, the update is confirmed.
+- If the API fails, we roll back the UI to its previous state.
+- Improves perceived performance and user experience.
+
+Steps to Implement:
+-------------------------------------------
+
+1. Update the UI state immediately when the user performs an action.
+2. Send the API request to the server.
+3. If the request succeeds, confirm the update or fetch fresh data.
+4. If the request fails, revert the state to its previous value.
+5. Display an error message to the user.
+
+Example: Optimistic UI Update (Todo Application)
+-------------------------------------------
+
+import { useState } from 'react';
+
+function TodoApp() {
+
+    const [todos, setTodos] = useState([
+        { id: 1, text: 'Learn React' }
+    ]);
+
+    const [error, setError] = useState(null);
+
+    const addTodo = async (newTodo) => {
+
+        const previousTodos = todos;
+
+        const optimisticTodo = {
+            id: Date.now(),
+            text: newTodo
+        };
+
+        // Step 1: Update UI immediately
+        setTodos([...todos, optimisticTodo]);
+
+        setError(null);
+
+        try {
+
+            // Step 2: Send API request
+            const response = await fetch('/api/todos', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(optimisticTodo)
+            });
+
+            if (!response.ok) {
+                throw new Error('API request failed');
+            }
+
+            // Step 3: Request succeeded
+
+        } catch (err) {
+
+            // Step 4: Rollback UI
+            setTodos(previousTodos);
+
+            setError('Failed to add todo');
+        }
+    };
+
+    return (
+        <div>
+
+            {error && <p>{error}</p>}
+
+            <button onClick={() => addTodo('New Task')}>
+                Add Todo
+            </button>
+
+            <ul>
+                {todos.map(todo => (
+                    <li key={todo.id}>
+                        {todo.text}
+                    </li>
+                ))}
+            </ul>
+
+        </div>
+    );
+}
+
+export default TodoApp;
+
+
+Explanation:
+-------------------------------------------
+
+1. Initially, we have a todo list stored in useState.
+
+2. When the user clicks the Add Todo button, we create
+   a temporary todo object.
+
+3. We immediately update the UI using setTodos() without
+   waiting for the API response.
+
+4. We send the POST request to the server.
+
+5. If the API succeeds, the new todo remains in the UI.
+
+6. If the API fails, we restore the previous todos state
+   and display an error message.
+
+When to Use Optimistic UI Updates?
+-------------------------------------------
+
+1. Like / Unlike buttons.
+2. Adding or deleting comments.
+3. Sending chat messages.
+4. Updating user profile information.
+5. Adding or deleting todo items.
+6. Updating status or settings.
+
+Benefits:
+-------------------------------------------
+
+1. Faster perceived performance.
+2. Better user experience.
+3. Immediate UI feedback.
+4. Reduces the feeling of waiting for API responses.
+
+Limitations:
+-------------------------------------------
+
+1. Requires rollback logic when API requests fail.
+2. Can create temporary inconsistencies between UI and server.
+3. Concurrent updates require careful state management.
+4. Should be used carefully for critical transactions.
+
+Important Points:
+-------------------------------------------
+
+- Optimistic update means UI updates before API confirmation.
+- Rollback means restoring the previous UI state after failure.
+- Always handle API errors.
+- For concurrent updates, avoid restoring an outdated
+  snapshot that could overwrite newer changes.
+- React also provides useOptimistic Hook for optimistic updates.
+
+Conclusion:
+Optimistic UI updates improve perceived application
+performance by updating the UI immediately and rolling
+back changes if the server request fails.
+
+
+
+
+## How Do You Handle Accessibility (a11y) in a React Application?
+====================================================================
+Definition:
+Accessibility (a11y) ensures that an application can be used
+by everyone, including people with disabilities.
+
+In React, we improve accessibility by using semantic HTML,
+ARIA attributes, keyboard navigation, and proper focus management.
+
+Key Techniques:
+-------------------------------------------
+
+1. Use Semantic HTML
+   - Use meaningful HTML elements like:
+     <button>, <nav>, <header>, <main>, <form>, <label>.
+   - Semantic elements help screen readers understand the UI.
+   - Avoid using <div> for every element.
+
+2. Use ARIA Attributes
+   - ARIA attributes provide additional information to assistive
+     technologies.
+
+   Common ARIA attributes:
+   - aria-label       : Provides an accessible name.
+   - aria-describedby : Connects an element to its description.
+   - aria-expanded    : Indicates whether an element is expanded.
+   - aria-hidden      : Hides content from assistive technologies.
+
+3. Keyboard Navigation
+   - Ensure users can navigate using the keyboard.
+   - Use Tab to move between interactive elements.
+   - Use Enter or Space to activate buttons.
+   - Use tabIndex when necessary.
+   - Avoid unnecessary positive tabIndex values.
+
+4. Focus Management
+   - Manage focus when opening or closing modals and dialogs.
+   - Move focus inside the modal when it opens.
+   - Keep keyboard focus inside the modal while it is open.
+   - Return focus to the triggering element when it closes.
+
+5. Form Accessibility
+   - Always associate labels with input fields.
+   - Display clear validation messages.
+   - Use aria-describedby to connect error messages with inputs.
+   - Do not rely only on colors to indicate errors.
+
+6. Use Accessibility Testing Tools
+   - react-aria: Provides accessible UI interaction patterns.
+   - react-axe: Helps identify accessibility issues.
+   - Lighthouse: Audits accessibility and performance.
+   - axe DevTools: Detects accessibility violations.
+
+Example: Accessible Modal
+-------------------------------------------
+
+function Modal({ isOpen, onClose }) {
+
+    return isOpen ? (
+        <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-title"
+        >
+
+            <h2 id="modal-title">
+                Subscribe
+            </h2>
+
+            <button
+                onClick={onClose}
+                aria-label="Close dialog"
+            >
+                Close
+            </button>
+
+        </div>
+    ) : null;
+}
+
+Explanation:
+- role="dialog" identifies the modal as a dialog.
+- aria-modal="true" indicates that the dialog is modal.
+- aria-labelledby connects the dialog to its heading.
+- aria-label provides an accessible name for the Close button.
+- onClose handles closing the modal.
+
+Note:
+A production modal should also manage keyboard focus,
+support Escape to close, and prevent focus from moving
+outside the open dialog.
+
+Benefits of Accessibility:
+-------------------------------------------
+
+1. Makes applications usable by more people.
+2. Improves keyboard navigation.
+3. Improves screen reader support.
+4. Provides a better overall user experience.
+5. Helps meet accessibility standards like WCAG.
+
+Conclusion:
+Accessibility in React can be improved using semantic HTML,
+ARIA attributes, keyboard navigation, proper focus management,
+and accessibility testing tools.
+
+
+
+
+
+## What Are React Portals and When Would You Use Them?
+==========================================================
+
+Definition:
+React Portals allow us to render a component outside its parent
+DOM hierarchy while keeping its React state, context, and event
+propagation intact.
+
+- Portals are useful when UI elements need to appear outside
+  their parent's DOM structure.
+- They help avoid CSS layout constraints.
+- Commonly used for modals, tooltips, dropdowns, and popups.
+
+Syntax:
+ReactDOM.createPortal(children, domNode);
+
+Example: Modal Using React Portals
+-------------------------------------------
+
+import React from 'react';
+import { createPortal } from 'react-dom';
+
+function Modal({ children, isOpen, onClose }) {
+
+    if (!isOpen) return null;
+
+    return createPortal(
+
+        <div
+            className="modal-backdrop"
+            onClick={onClose}
+        >
+
+            <div
+                className="modal-content"
+                onClick={(e) => e.stopPropagation()}
+            >
+                {children}
+            </div>
+
+        </div>,
+
+        document.getElementById('modal-root')
+    );
+}
+
+Explanation:
+- createPortal() renders content outside the parent DOM hierarchy.
+- isOpen controls whether the modal is visible.
+- Clicking the backdrop closes the modal.
+- stopPropagation() prevents the modal content click
+  from triggering the backdrop click handler.
+- React state and context remain connected to the original
+  React component tree.
+
+Complex Use Cases:
+-------------------------------------------
+
+1. Modal with Focus Trap
+   - Keeps keyboard focus inside the modal.
+   - Supports keyboard navigation.
+   - Helps improve accessibility.
+
+2. Tooltips
+   - Render tooltips outside overflow boundaries.
+   - Prevent clipping caused by parent containers.
+
+3. Dropdowns
+   - Render dropdown menus outside parent containers.
+   - Avoid layout and stacking context issues.
+
+When to Use React Portals:
+-------------------------------------------
+
+1. Modals and dialogs.
+2. Tooltips and popovers.
+3. Dropdown menus.
+4. Notifications and toast messages.
+5. Floating UI elements.
+
+Benefits:
+-------------------------------------------
+
+- Avoids parent CSS overflow constraints.
+- Helps manage z-index and stacking context.
+- Maintains React state and context.
+- Keeps overlay elements separate from the parent DOM structure.
+
+Conclusion:
+React Portals allow us to render UI elements outside their
+parent DOM hierarchy without losing React functionality.
+They are mainly used for modals, dropdowns, tooltips, and overlays.
+
+
+
+
+## Difference Between Shallow Rendering and Full DOM Rendering
+==================================================================
+
+Definition:
+Shallow Rendering and Full DOM Rendering are two approaches
+used in React component testing.
+
+1. Shallow Rendering
+-------------------------------------------
+
+- Renders only the component being tested.
+- Does not render its child components.
+- Helps test components in isolation.
+- Mainly used for unit testing.
+- Traditionally provided by Enzyme.
+
+2. Full DOM Rendering
+-------------------------------------------
+
+- Renders the complete component tree.
+- Includes child and nested components.
+- Allows testing user interactions and component behavior.
+- Useful for integration testing.
+- Traditionally provided by Enzyme's mount() method.
+
+Difference Between Shallow Rendering and Full DOM Rendering:
+-------------------------------------------
+
+Feature             Shallow Rendering       Full DOM Rendering
+----------------------------------------------------------------
+Rendering           Only current component  Complete component tree
+
+Child Components    Not rendered            Rendered
+
+Purpose             Unit testing            Integration testing
+
+Testing             Isolated component      Complete UI behavior
+
+Interactions        Limited                 Supports interactions
+
+Library             Enzyme shallow()        Enzyme mount()
+
+Example:
+-------------------------------------------
+
+import { shallow, mount } from 'enzyme';
+import MyComponent from './MyComponent';
+
+test('shallow test', () => {
+
+    const wrapper = shallow(<MyComponent />);
+
+    expect(wrapper.find('button').exists()).toBe(true);
+
+});
+
+test('full render test', () => {
+
+    const wrapper = mount(<MyComponent />);
+
+    expect(wrapper.find('ChildComponent').length).toBe(1);
+
+});
+
+Explanation:
+- shallow() renders the component without rendering its
+  child component implementations.
+- mount() renders the complete component tree.
+- shallow() is useful for isolated testing.
+- mount() is useful for testing nested components and interactions.
+
+When to Use:
+-------------------------------------------
+
+Shallow Rendering:
+- When testing individual component output.
+- When testing component logic in isolation.
+
+Full DOM Rendering:
+- When testing interactions between components.
+- When testing complete UI behavior.
+- When child components are also part of the test.
+
+Important Points:
+-------------------------------------------
+
+- Enzyme provides shallow() and mount() methods.
+- React Testing Library focuses on testing components
+  through user-visible behavior.
+- Shallow rendering is less commonly used in modern
+  React testing practices.
+
+Conclusion:
+Shallow rendering tests a component in isolation, whereas
+full DOM rendering tests the complete component tree and
+its interactions.
+
+
+
+
+## Difference Between Server Components and Client Components
+=================================================================
+
+Definition:
+Server Components and Client Components are two types of
+components used in the React Server Components architecture.
+
+Server Components execute on the server, while Client Components
+support browser-side interactivity.
+
+1. Server Components
+-------------------------------------------
+
+- Render on the server.
+- Do not support client-side hooks like useState and useEffect.
+- Cannot use browser-specific APIs directly.
+- Can fetch data directly from server-side APIs or databases.
+- Reduce client-side JavaScript bundle size.
+- Useful for static content and data fetching.
+
+Example:
+// Server Component
+
+export default function ProductList({ products }) {
+
+    return (
+        <div>
+            {products.map(product => (
+                <div key={product.id}>
+                    {product.name}
+                </div>
+            ))}
+        </div>
+    );
+}
+
+
+2. Client Components
+-------------------------------------------
+
+- Support client-side interactivity.
+- Can use React hooks like useState and useEffect.
+- Support event handlers like onClick and onChange.
+- Can use browser APIs.
+- Add JavaScript to the client bundle.
+- Useful for interactive and state-driven UI.
+
+Example:
+// Client Component
+
+'use client';
+
+import { useState } from 'react';
+
+export default function CartButton() {
+
+    const [count, setCount] = useState(0);
+
+    return (
+        <button onClick={() => setCount(count + 1)}>
+            Add {count}
+        </button>
+    );
+}
+
+
+Difference Between Server Components and Client Components:
+-------------------------------------------
+
+Feature             Server Components       Client Components
+----------------------------------------------------------------
+Rendering Location  Server                   Browser (with initial
+                                             server prerendering)
+
+JavaScript Payload  Minimal or no component  Full client-side
+                    JavaScript for           JavaScript bundle
+                    hydration
+
+Hooks               No client hooks          Supports React hooks
+
+State               No local React state     Supports state
+
+Event Handlers      Not supported            Supported
+
+Data Fetching       Direct server-side       Client-side API
+                    data fetching            calls supported
+
+Use Case            Static content,          Interactivity,
+                    data fetching, SEO       event handling
+
+Performance         Reduces client-side      Adds client-side
+                    JavaScript               JavaScript
+
+
+When to Use:
+-------------------------------------------
+
+Server Components:
+- For static or data-driven pages.
+- For server-side data fetching.
+- For content-heavy pages.
+- When reducing client-side JavaScript is important.
+
+Client Components:
+- For interactive components.
+- For forms and buttons.
+- For state management.
+- For event handling and browser APIs.
+
+Important Points:
+-------------------------------------------
+
+- Server Components are the default in Next.js App Router.
+- Use 'use client' to define a Client Component boundary.
+- Server Components cannot use client-side React hooks.
+- Client Components can be prerendered on the server
+  during the initial page load in Next.js.
+- Server Components can render Client Components.
+- Prefer Server Components by default and use Client Components
+  only when interactivity is required.
+
+Conclusion:
+Server Components are mainly used for server-side rendering
+and data fetching, whereas Client Components are used for
+interactivity, state management, and event handling.
+
+
+
+
+## What is Component
+=======================
+-Components are the most basic UI building block of a React application.
+-Each Component is responsible for outputting a small,reusable piece of HTML.  
+-A Component Represents a part of the User Interface.
+-Components are Re-Usable and can be nested inside other component.
+-A React application contains a tree of components.
+-React components let you split the UI into independent, reusable pieces, 
+  and think about each piece in isolation. 
+
+
+
+## When to use a Class Component over a Function Component?
+==============================================================
+-If the component needs state or lifecycle methods then use class component 
+ otherwise use function component. 
+-However, from React 16.8 with the addition of Hooks, we can use state , lifecycle methods and other features  that were only available in class component in function component also. 
+-So, it is always recommended to use Function components, unless you need a React functionality whose Function component equivalent is not present yet, like Error Boundaries.
+
+
+
+
+
+Limitations of Local Variables
+==============================
+No re-rendering : Changing a Local variable doesn't re-render, the component won't update to reflect the new value.
+No Persistence : Local variable are re-created on each render, any changes made to them are lost after re-render
+because React only updates the UI when state or props change.
+
+export default function StateDemo1() {
+    let count = 0;
+    const increment = ()=>{
+        count++;
+        console.log(count);
+    }
+    return <>
+        <h2>State Demo 1</h2>
+        <div>Count value is: {count}</div>
+        <button onClick={increment}>Increment</button>
+    </>
+}
+
+
+Why State variables
+===================
+Re-rendering : when state variable changes, React re-renders the component with new value
+Persistence : states are persisted accross re-renders
+
+
+States
+======
+-The State of a component is an object that holds some data that may change over the lifetime of the component.
+-whenever the state object changes,react will re-render the component. 
+-States are Mutable(can be changed), and states are local to the component, cann't be used by other components directly
+-Keep the state minimal , avoid using state for static data. 
+
+
+
+
+LifeCycle Hooks
+===============
+-Every component in React goes through a lifecycle of events.
+-The three phases are: 
+	1.Mounting - (constructor,getDerivedStateFromProps,render,componentDidMount)
+	2.Updating - (getDerivedStateFromProps,shouldComponentUpdate,render,getSnapshotBeforeUpdate, componentDidUpdate)
+	3.Unmounting - (componentWillUnmount)
+
+
+
+
+useEffect()
+----------
+-useEffect serves the same purpose as componentDidMount, componentDidUpdate, and componentWillUnmount.
+-useEffect() takes a callBack Function as 1st argument and Dependency arrray as 2nd argument.
+ ex: useEffect(()=>{} , []);
+-array contains dependencies for useEffect,variables on which useEffect depends on to re-run.
+-If 2nd argument is not present, effect runs everytime there is a state change.
+-When 2nd argument is there and the array is empty, the effect runs only once.(on component load)
+-If 2nd arguement is present, effect will only run if the values in the list change.
+-we can have many useEffects() in a component to track changes for diff variables.
+
+
+
+
+
+Routing
+=======
+-Single Page Applications(SPAs) are web applications that load a single HTML page and 
+ dynamically update that page as user interacts with the application.
+-Complete page Re-load doesn't happen. only a portion of a page gets loaded.
+-Routing in a Single Page Application is the way to introduce some features for navigating the application  through links.
+-Every time a link is clicked or browser URL changes, React Router makes sure 
+ our application loads component accordingly.
+-The browser should change the URL when we navigate to a different screen.
+-The browser back and forward button should work as expected.
+-Routing links together your application navigation with the navigation features offered by the browser: the address bar and the navigation buttons.
+-React Router offers a way to write your code so that it will show certain components of your app  only if the route matches what you define.
+
+
+
+Types of routes:
+================
+React Router provides two different kind of routes:
+1. BrowserRouter (builds classic URLs)
+2. HashRouter (builds URLs with the hash)
+
+https://application.com/dashboard     // BrowserRouter  ( IE>9 (OR) any other browser )
+https://application.com/#/dashboard   // HashRouter (IE<9)
+
+-Which routes to use is mainly decided by the browsers we want to support. 
+-BrowserRouter uses the History API, which is relatively recent, and not supported in IE9 and below. 
+-If we don’t have to worry about older browsers, BrowserRouter is the recommended one to use.
+
+
+-Below are the 3 components used the most while working with React Router are:
+	1. BrowserRouter, usually aliased as Router (wraps all your Route components)
+	2. Link		(used to generate links to your routes)
+	3. Route    (showing or hiding the components they contain)
+
+
+
+Link vs NavLink
+===============
+-When we use <Link> there isn't any active class on selected element.
+-with <NavLink> the selected element is highlighted because this element adds an active class.
+ <NavLink to='home' className='nav-link'>Home</NavLink>
+-add below css: 
+	nav a.active{text-decoration:none;font-weight:bolder;background-color: aqua}
+
+
+
+Navigate from one Route to another Route
+=========================================
+<Link to="/products">go to Product</Link>
+
+			
+			
+Navigating Programatically
+========================== 
+import React from "react";
+import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+export default function AboutUs() {
+  const navigate = useNavigate();
+  const func1 = function () {
+    alert("do something");// logic
+    navigate('/products');
+  };
+  return (
+    <>
+      <h1>this is about us component</h1>
+      <Link to="/products">Take me to products page</Link>
+      <button onClick={func1}>Take me To product</button>
+    </>
+  );
+}
+
+
+
+Navigate to previous/next route
+===============================
+const navigate = useNavigate();
+<button onClick={()=>navigate(-1)}>Go Back</button>
+<button onClick={()=>navigate(1)}>Go Next</button>
+
+
+
+Route Params
+============
+1. Path params    (productdetails/101)
+2. Query Params   (search?name=sachin&age=25)
+
+
+Path Params
+-----------
+1. configure the route
+   <Route path="/productdetails/:id" element={<ProductDetails />} />
+2. create a link to that route (ProductList - for Every Product)
+   <Link to={`/productdetails/${id}`}> View Details</Link>
+3. collect the params data and display
+   const { id } = useParams();
+   <h1>This is the details of product - {id}</h1>
+   
+   
+   
+Query params
+------------
+1. configure the route
+   <Route path="/productdetails" element={<ProductDetails />} />
+   
+2. create a link & navigation logic
+  const navigate = useNavigate();
+  const navigateHandler = (title, price) => {
+    navigate({
+      pathname: "/productdetails",
+      search: `?${createSearchParams({ title, price })}`,
+    });
+  };
+   <button className="btn btn-secondary" onClick={() => {
+              navigateHandler(title, price);
+            }}>query param</button>
+
+3. collect params data and display
+  const [searchParams] = useSearchParams();
+  useEffect(() => {
+    const currentParams = Object.fromEntries([...searchParams]);
+    console.log(currentParams); // get new values onchange
+	console.log(searchParams.get("title"), searchParams.get("price"));
+  }, [searchParams]);
+  
+  
+  
+Nested Routing
+==============
+-nested routing is used so that a parent component has control over its child component 
+ at the route level.
+-Route: Products (nested Routes: featured Products, New products)
+	<Route path="/products" element={<Products />}>
+        <Route path="featured" element={<FeaturedProducts />} />
+        <Route path="new" element={<NewProducts/>}/>
+    </Route>
+-add a nav in Parent(products) component, and a outlet	
+     <div className="courses-nav">
+        <Link to="featured">featured</Link>
+        <Link to="new">New</Link>
+      </div>
+      <Outlet />
+	  
+	  
+
+	  
+Index Route
+===========
+-A child route with no path that renders in the parent's outlet at the parent's URL.
+-Child Path would remain same like parent route.
+	<Route path="/products" element={<Products />}>
+		<Route index element={<FeaturedProducts />} />
+        <Route path="featured" element={<FeaturedProducts />} />
+        <Route path="new" element={<NewProducts/>}/>
+    </Route>
+	<Outlet />
+	
+
+Protected Routes
+================
+-Protected Routes are routes that can only be accessed if a condition is met(usually, if user is properly authenticated). 
+-It returns a Route that either renders a component or redirects a user to another route based on a set condition.
+
+-create a component that accepts another component and other route details as props.
+-check a condition to confirm if user is authenticated or not. 
+-if the value is true, render the component, else, Redirect route to /signin page.
+
+	
+	
+Replace
+=======
+-replaces the current location instead of pushing a new one onto the browser history stack.
+-Without replace : Adds a new entry to the browser history (Back button will go back)
+-With replace : Replaces current URL (Back button won’t return to the previous URL)
+-HTML Code : <Navigate to="/home" replace />
+-Javascript code: navigate("/home", { replace: true })
+-After successful Login,we use the above code to go to home page
+ 'replace' attribute prevents users from pressing Back and returning to the login page after successful login.
+-When to Use replace:
+	1. After login/logout to prevent users from going back to the login page.
+	2. For redirects where you don’t want the previous page in history.
+	3. For reset navigation flows.
+
+
+Exact
+=====
+-The exact param disables the partial matching for a route and makes sure that it only  returns the route if the path is an EXACT match to the current url.
+-If you're using React Router v6+, don’t use exact—it’s no longer needed
+-In react-router-dom v6, all routes are matched exactly by default.
+	
+
+
+React Profiler
+==============
+-Profiler measures how often a React application renders and what the “cost” of rendering is.
+-A Profiler can be added anywhere in a React tree to measure the cost of rendering that part of the tree.
+-It requires two props: an id (string) and an onRender callback (function)
+-For example, to profile a Navigation component and its descendants:
+
+
+
+ 
+ 
+Redux
+=====
+-Redux is a state management library.
+-Redux stores the state of our application.
+-With Redux the state is maintained outside the React component,not in a particular component.
+-Redux 1.0 August 2015
+-React-Redux is the library that provides binding to use React and Redux together in an application.
+-In a typical Redux app there will be a single store & Root-reducer.
+-As Your app grows, you split the Root Reducer in to smaller reducers 
+ independently operating on the different parts of the state tree.
+
+
+View/UI-----> Action --> Reducer --> Store/State --> View
+
+
+        User clicks "+" View/UI ==>  The user interacts with the application.
+              ↓
+        dispatch(increment()) dispatch() sends an action to Redux.
+              ↓
+             Action ==> An action is a plain JavaScript object that describes what happened.
+       { type: "increment" }
+              ↓
+           Reducer ===> A reducer is a function that decides how the state should change based on the action.
+     "Increase the value"
+              ↓
+        Redux Store ===> The Store is the centralized place where the application's Redux state is maintained.
+        value = 1
+              ↓
+        useSelector() ===> useSelector() is used to access or read data from the Redux Store.
+              ↓
+        React Component 
+              ↓  ===> When the selected state changes, React-Redux makes the component re-render with the updated value.
+          UI updates 
+              ↓
+             1
+
+
+3 Core Concepts in Redux
+========================
+1. Store : Holds the state(data) of our application. (shop)
+2. Action : Describes the changes in the state of the application. 
+			(what happened)(purchase a TV)
+3. Reducer : Ties the store and actions together. (shopKeeper)
+
+
+
+3 Principles
+===========
+1. The state of our whole application is stored in an object tree within a single store.
+   Maintain your whole application state in a single object which would be managed by the Redux store.
+    
+2. The only way to change the state is to emit action, an object describing what happened.
+   To update the state of your app , you need to let Redux know about that with an action.
+   Not allowed to directly update the state object.
+
+3. To specify how the state tree is transformed by actions. You write pure Reducers.
+   These ensures that neither the views nor the network callbacks will ever write directly to the state
+   Reducer - (previous state, action)=>newState
+ 
+
+Store
+======
+-One store for the entire application.
+-Holds applications state.
+-Allows access to state via getState()
+-Allows state to be updated via dispatch(action)
+-Register Listeners via subscribe(listner)
+-Handles unregistering of listners via the function returned by subscribe(listner).
+
+
+Actions
+=======
+-The only way your application can interact with the store.
+-carry some information from your React application to the Redux store.
+-plain javascript objects.
+-Have a 'type'  property that indicates the type of action being performed.
+-The type of property is typically defined as a string constants.
+
+
+Reducers
+=========
+-Specify how the application state changes in response to actions sent to the store.
+-Function that accepts state and actions as arguement, and returns the next state of the application.
+-reducer1(previous state, action)=>newState
+-Instead of mutating the state directly,we specify the mutations you want to 
+ happen with plain objects called actions.
+-Then we write a special function called a Reducer to decide how every action transforms the entire applications state.
+
+
+Context API: useful and ideal for small applications where state changes are minimal.
+Redux: Perfect for larger applications where there are high-frequency state updates.Redux gives a more structural and advanced way of doing state management.
+
+
+Redux Toolkit
+=============
+1.Create a new project 
+   npx create-react-app employee-mgmt --template redux
+2.Install Redux Toolkit and React Redux (for existing react app)
+   npm install @reduxjs/toolkit react-redux
+3.Create a Redux store with configureStore
+	configureStore() accepts a reducer function as a named argument
+	configureStore() automatically sets up the store with good default settings
+4.Provide the Redux store to the React application components
+	Put a React-Redux <Provider> component around your <App />
+	Pass the Redux store as <Provider store={store}>
+5.Create a Redux "slice" reducer with createSlice
+	Call createSlice with a string name, an initial state, and named reducer functions
+	Reducer functions may "mutate" the state using Immer
+	Export the generated slice reducer and action creators
+6.Use the React-Redux useSelector/useDispatch hooks in React components
+	Read data from the store with the useSelector hook
+	Get the dispatch function with the useDispatch hook, and dispatch actions as needed
+
+
+
+
+REDUX Middlewares
+=================
+-basic Redux store enables to perform synchronous updates only. 
+ Middleware Redux extends the store’s capabilities. 
+ Redux middleware acts as a medium to interact with dispatched actions before they reach the reducer.
+-Middleware helps with logging, error reporting, making asynchronous requests.
+ 
+store-->view --> Action --> Middleware --> Reducer --> Store
+
+
+Thunks
+======
+-Thunks are the standard approach for writing async logic in Redux apps.
+-Redux thunk allows to call action creators, which then returns a function 
+ instead of an action object. 
+ This function receives the store’s dispatch method, which is then used to dispatch the regular synchronous actions within the function’s body once the asynchronous operations is completed. 
+-This feature of thunk redux also allows us dispatch after certain conditions are met. 
+-Redux-Thunk allows you to dispatch special functions, called thunks.
+-a thunk is a function that (optionally) takes some parameters and returns another function. 
+ The inner function takes a dispatch function and a getState function -- both of which will be supplied by the Redux-Thunk middleware.
+ 
+
+
+Thunks vs Sagas
+===============
+-Redux-thunk and Redux-saga are both middleware libraries for Redux. 
+-Redux-Saga in comparison to Redux-Thunk is that you can more easily test your asynchronous data flow.
+-Redux-Saga allows to express complex application logic as pure functions called sagas.
+-Pure functions are desirable from a testing standpoint because they are predictable and repeatable, which makes them relatively easy to test.
+-Sagas are implemented through special functions called generator functions.
+
+
+
+
+React Hooks
+===========
+-A Hook is a special function that lets you “hook into” React features. 
+ ex: useState is a Hook that lets you add React state to function components. 
+-Hooks are a new addition in React 16.8
+-React Hooks allow to use state , lifecycle features and other features without writing a class.
+-React has built-in hooks 
+	useState(), useEffect(), useRef(), useContext(), useReducer(), 
+	useCallBack(), useMemo(), useId(),useDebugValue(),useDeferredValue() 
+-we can also create our own Hooks to reuse stateful behavior between different components.
+
+
+Rules of Hooks
+==============
+-Only call Hooks at the top level. 
+ Don’t call Hooks inside loops, conditions, or nested functions.
+-Only call Hooks from React function components. 
+ Don’t call Hooks from regular JavaScript functions.
+-React built-in Hooks can be called from custom hooks.
+
+
+useState
+--------
+ex: const [count, setCount] = useState(0);
+-useState is used to declare a state variable.
+-The only argument to the useState() Hook is the initial state.
+-It returns a pair of values: 
+  a. the current state 
+  b. a function that updates it. 
+  
+  
+const [count, setCount] = useState(0);
+			(OR)
+var countStateVariable = useState(0); // Returns a pair
+var count = countStateVariable[0]; // First item in a pair
+var setCount = countStateVariable[1]; //second item
+
+
+
+
+useReducer
+----------
+-useReducer is a hook,convenient for dealing with more complex state changes in React components.
+-useReducer borrows some theory from Redux,the concepts of reducers, action, and dispatch.
+-useReducer Hook accepts two arguments. 
+ useReducer(<reducer>, <initialState>)
+-The useReducer Hook returns the current state and a dispatch method.
+ const [todos, dispatch] = useReducer(reducer, initialTodos);
+
+
+Redux:
+-----
+-centralised state (Application State)
+-adds more de-coupling
+-has middlewares: Thunk , sagas , logger
+-actions can only hit one Store
+-more suitable for big projects
+
+useReducer:
+----------
+-local state (Component State)
+-comes with other native hooks
+-no extra dependencies needed
+-multiple stores maybe(reducers that can act as store)
+-more suitable for small projects
+
+
+useId()
+-------
+-useId() is a hook for generating unique IDs that can be used with HTML Elements.
+-useId is not for generating keys in a list. Keys should be generated from your data.
+- Ex:
+	<label htmlFor={id}>Do you like React?</label>
+    <input id={id} type="checkbox" name="react"/>
+-For multiple IDs in the same component, append a suffix using the same id.
+   <label htmlFor={id + '-firstName'}>First Name</label>
+   <input id={id + '-firstName'} type="text" />
+   
+   <label htmlFor={id + '-lastName'}>Last Name</label>   
+   <input id={id + '-lastName'} type="text" />
+
+
+
+
+
+
+Server Side Rendering
+=====================
+-Initially, everything was processed on the server and an HTML page was 
+ delivered to the client-side browser to display a web page.
+-This worked great until more interactive content started being displayed on the web pages
+-Every time some new interactivity had to be handled, the whole page was re-compiled by the server
+-With more complex websites being made, server-side rendering (SSR) became slow and inefficient
+
+-client-side rendering is a process where the browser renders the HTML page by modifying DOM.
+-For any interactivity, the browser does not need to contact the server since all the code is run on the client-side
+-The user needs fast internet and an up-to-date browser to avoid issues in displaying the content
+-making the initial loading slower and not SEO friendly
+
+
+
+GraphQL
+=======
+-GraphQL overcomes major shortcomings of REST.
+-A query language for your API.
+-in REST, the client makes an HTTP request and data is sent as an HTTP Response.
+-in GraphQL,the client Requests the data with queries.
+-it allows the client to query only the data that they need.
+
+-The most popular  GraphQL library is Apollo Client.
+
+
+
+
+1. package.json vs package-lock.json
+=====================================
+
+package.json:
+- Contains project information and dependencies.
+- Contains scripts like npm start and npm run build.
+- Contains top-level dependencies.
+- Specifies allowed package versions.
+
+package-lock.json:
+- Records exact installed package versions.
+- Contains dependencies and nested dependencies.
+- Helps developers install the same versions.
+- Automatically generated or updated by npm.
+
+Version Symbols:
+- ^ (Caret) - Allows minor and patch updates.
+- ~ (Tilde) - Allows only patch updates.
+
+Example:
+"react": "^18.2.0"
+
+Remember:
+package.json = Project details + Dependencies.
+package-lock.json = Exact installed versions.
+
+
+2. Dependencies vs DevDependencies
+=====================================
+
+Dependencies:
+- Libraries required to run the application.
+- Used in both development and production.
+
+Examples:
+React, Bootstrap, Axios, Express.
+
+Command:
+npm install axios
+
+DevDependencies:
+- Libraries required only during development.
+- Usually used for testing, linting and building.
+
+Examples:
+ESLint, Jest, Prettier.
+
+Command:
+npm install eslint --save-dev
+
+Remember:
+dependencies = Required to run the application.
+devDependencies = Required for development.
+
+
+3. Environment Variables
+=====================================
+
+Definition:
+- Environment variables store configuration values separately
+  from application code.
+- They help keep sensitive information out of source code.
+- Used for API URLs, keys and environment settings.
+
+NODE_ENV:
+- development = Development environment.
+- test = Testing environment.
+- production = Production environment.
+
+Creating Custom Environment Variables:
+
+Step 1:
+Create a .env file in the project root.
+
+Step 2:
+Add variables:
+
+REACT_APP_API_URL=https://example.com
+REACT_APP_MY_NAME=Piyush
+
+Step 3:
+Access variables in React:
+
+process.env.REACT_APP_API_URL
+
+Example:
+console.log(process.env.REACT_APP_MY_NAME);
+
+Remember:
+- In Create React App, custom variables must start with
+  REACT_APP_.
+- Never store secret API keys in frontend environment variables.
+- Frontend environment variables are visible in the browser.
+- Changes to .env require restarting the development server.
+
+
+
+
+
+## What is Next.js?
+================
+Next.js is React framework used to build modern web applications. it provides features such as server-side rendering, static site generation, routing, API routes, image optimization, and server components.
+
+
+
+## Difference between React and Next.js?
+=====================================
+-React is a UI library, 
+-whereas Next.js is a framework built on top of React. 
+
+-React mainly gives us the component and UI layer, so we generally choose additional      libraries for routing and other application-level requirements. 
+-Next.js provides features such as file-based routing, SSR, SSG, Server Components, Route Handlers, middleware, and image optimization out of the box. 
+
+-So React gives more flexibility, while Next.js provides a more complete and structured solution for building web applications.
+
+
+
+
+## What are the main features of Next.js?
+======================================
+-File-based routing
+-Server-Side Rendering(SSR)
+-Static Site Generation(SSG)
+-Incremental Static Regeneration(ISR)
+-Server Component
+-Client Component
+-Code Splitting
+-API/Route Handlers
+-Image optimization
+-Metadata/SEO
+-Middleware
+-Dynamic routing
+
+
+
+## Advantage & Disadvantage of Next.js?
+====================================
+-The main advantage of Next.js is that it provides a complete framework around React. It gives us features like file-based routing, SSR, SSG, Server Components, API Route Handlers, middleware, metadata support, image optimization, and automatic code splitting. This allows us to build scalable and SEO-friendly applications with less configuration.
+
+-The disadvantages are that it has a higher learning curve compared to plain React. Developers need to understand concepts like server and client components, rendering strategies, caching, revalidation, and the Next.js routing conventions. For a simple client-side application, Next.js can also introduce unnecessary complexity compared to a straightforward React setup.
+
+
+
+## Why do we need Next.js if we already have React?
+================================================
+React is mainly a library for building user interfaces, whereas Next.js is a framework built on top of React for building complete web applications.
+
+With React, I can build the UI, components, state management, and client-side interactions, but application-level features like routing, server-side rendering, static generation, and server-side functionality generally require additional libraries or setup.
+
+Next.js provides these features as part of the framework. It gives us file-based routing, different rendering strategies like SSR and SSG, Server Components, Route Handlers, middleware, metadata support, and image optimization.
+
+So we don't use Next.js because React cannot build applications. We use Next.js when we need a more complete and structured solution around React, especially for applications where SEO, server rendering, performance, or server-side functionality are important.
+
+
+
+## What is file-based routing in Next.js?
+======================================
+In Next.js, routes are created based on the folder/file structure.
+
+
+
+## What is the App Router?
+=======================
+The App Router is the modern routing system in Next.js based on the app directory.
+
+
+
+## What is page.js?
+================
+page.js defines the UI for a route.
+
+
+
+## What is layout.js?
+==================
+layout.js is used to create UI that is shared between multiple pages.
+The header and footer can remain common while the page content changes.
+
+
+
+## What is dynamic routing?
+========================
+Dynamic routing allows you to create routes based on dynamic values.
+
+
+
+## What is Server Components in Next.js?
+=====================================
+-In the App Router, components are Server Components by default.
+-They execute on the server and can fetch data without sending that component's javascript   to the browser.
+-if we want to make client component use "use client".
+
+
+
+
+## What is Client Component?
+=============================
+A Client Component is a component that runs on the client and can use browser-specific features and React hooks such as:
+
+useState(), useEffect();
+
+you mark it using: "use client"
+
+
+
+
+## When should you use "use client"?
+====================================
+Use "use client" when the component requires:
+- useState()
+- useEffect()
+- Event handlers
+- Browser APIS
+- Client-side interactions
+
+Note
+----
+We should not add "use client" to every component because it increase the amount of javascript sent to browser.
+
+
+
+
+## Can a Server Component contains a Client Component?
+=======================================================
+-Yes
+
+//Server Component
+import Counter from "./Counter"
+<Counter/>
+
+
+
+
+## Can a Client Component import a Server Component?
+=====================================================
+- There are restrictions.
+- A Client Component should not directly import a Server Component in the normal way.
+- Instead, you can pass Server Components as children.
+Example
+-------
+<ClientComponent>
+<ServerComponent>
+</ClientComponent>
+
+
+
+
+## What is SSR?
+================
+SSR means Server-Side Rendering.
+The HTML is generated on the server for a request and then sent to the browser.
+
+
+
+
+## What is SSG?
+===============
+SSG means Static Site Generation
+The page is generated ahead of time and can be served as static content.
+Its useful for:
+-Blogs
+-Documentation
+-Marketing
+-Content that doesn't change frequently
+
+== Its generate on build time store static code.
+
+
+
+## What is ISR?
+===============
+-ISR means incremental Static Regeneration.
+-It allows static pages to be regenerated after a specified period without rebuilding the entire application.
+
+Example
+-------
+const response = await fetch("url"){
+	
+  next:{
+    revalidate: 60
+  }
+
+}
+
+
+
+
+## Diff SSR vs SSG vs ISR
+=========================
+- SSR generates content per request,
+- SSG generates content at build time,
+- ISR allows static content to be regenerated after a defined interval.
+
+
+
+
+## What is middleware in Next.js?
+=================================
+Middleware allows you to run logic before a request is completed.
+Common use cases:
+-Authentication
+-Authorization
+-Redirects
+-Request modification
+-Localization
+
+Example
+-------
+User -> Middleware -> Page
+
+
+
+
+## What is next/link?
+=====================
+Link Provides Client-side navigation.
+
+
+
+
+## What is hydration?
+=====================
+Hydration is the process where React attaches event handlers and interactivity to HTML that was already rendered.
+
+server -> HTML -> Browser -> React hydration -> interactive UI
+
+
+
+
+## What is hydration mismatch(Error)?
+=====================================
+A hydration mismatch occurs when the HTML generated on the server differs from what React generates on the client.
+
+Example
+-------
+const date = new Date();
+return <p>{date.toString()}</p>;
+
+The server and client may produce different values.
+This can cause hydration warnings/errors.
+
+
+
+
+## How can you prevent hydration mismatch?
+==========================================
+Common approaches:
+------------------
+- Avoid browser-only APIS during server rendering.
+- Use Client Components when necessary.
+- Move client-specific logic into useEffect.
+- Ensure deterministic server/client output.
+
+
+
+
+## What is Streaming in Next.js?
+================================
+Streaming allows the server to send parts of the UI to the browser as they become ready instead of waiting for the entire page.
+
+Page 
+  |		
+Header  -> immediately 
+  |
+Content -> later
+  |
+Slow data -> later
+
+This can improve perceived performance.
+
+
+
+## What are React Server Components?
+====================================
+React Server Components allow components to render on the server.
+Benefits
+--------
+- Less javascript sent to browser
+- Direct server-side data access
+- Better performance for suitable workloads
+- Smaller client bundle
+
+Next.js App Router heavily uses this architecture.
+
+
+
+
+## What is caching in Next.js?
+==============================
+Next.js can cache certain data and rendering results depending on the APIs and configuration being used.
+
+fetch(url , {
+ next:{
+   revalidate: 60
+}
+});
+
+This tells Next.js that the fetched data can be revalidated after the specific period.
+
+
+
+
+## What are Route Handlers?
+===========================
+Route Handlers allow you to create backend HTTP endpoints inside the App Router.
+
+
+
+## How do you optimize images in Next.js?
+=========================================
+Next.js provides the image component.
+
+import image from "next/image";
+
+export default function Profile(){
+ 
+return (
+  <Image
+    src="/profile.jpg"
+  />
+) 
+
+}
+
+It provides features such as
+- Image optimization
+- Responsive optimization
+- Responsive sizing
+- Lazy loading in appropriate cases
+- Modern image formats where supported
+
+
+
+## How do you optimize SEO in Next.js?
+======================================
+Next.js provides metadata APIS
+
+Example
+--------
+export const metadata = {
+
+title: "My Website",
+desc: "My Next.js Website"
+
+}
+
+You can also define metadata dynamically for pages whose title/desc depends on fetched data.
+
+
+
+## Your Next.js page needs useState and useEffect. What will you do?
+====================================================================
+i would make that component a Client Component by adding: "use client"
+
+why?
+----
+because useState, useEffect, event handlers, and browser APIS require client-side execution. and next.js is sever side execution.
+
+
+
+## You have a component that doesn't need state or browser APIS. Should you add "use Client"?
+===========================================================================================
+Ans - No
+---------
+i Would keep it as a Server Component.
+
+Adding "use client" unnecessarily can cause more javascript to be sent to the browser.
+
+Question
+---------
+Why dont we make everything Client Components?
+-----------------------------------------------
+Because Server Components can reduce client-side javascript and allow more work to happen on the server.
+
+
+
+## You need to fetch products from an APIS. where would you fetch them?
+========================================================================
+If the data doesn't require browser interaction. I would preferably fetch it in a Server Component.
+
+This avoids unnecessarily moving the data fetching to the client.
+
+
+
+## You need a search box where users types and filter products. Server or Client Component?
+===========================================================================================
+I would use a client component for the interactive search box because it needs:
+- user input 
+- state,
+- Event Handlers
+
+"use client";
+
+import {useState} from "react";
+
+The page containing the data can still remain a server Component while the search component is client-side. 
+
+
+
+## You have a blog where articles don't change frequently. which rendering strategy would you choose?
+===========================================================================================
+I would consider Static Generation or ISR, depending on how frequently the content changes.
+
+Why
+----
+Blog content usually doesn't need to be generated for every request.
+
+eg.
+---
+Blog ---> Generate static page ---> Server quickly ---> Revalidate when required.
+
+
+
+## You have a product page where price and stock change frequently. which strategy would you choose?
+==========================================================================================
+
+- It depends on how fresh the data needs to be.
+- If the price/stock must be current for each request, I would use request-time/server-side fetching.
+
+- If a small amount of staleness is acceptable, I could use revalidation/caching.
+
+IMP
+----
+For critical stock or pricing operations, I would also validate the latest value on the server when the user performs the actual transaction.
+
+
+
+## Your page is taking 5 seconds because one API is very slow. How would you improve it?
+=========================================================================================
+I would consider Streaming and Suspense so that faster parts of the page can appear before the slow section finishes.
+eg
+
+This improves perceived performance because the user doesn't have to wait for the slowest part before seeing anything.
+
+
+
+## You have three independent API calls. How can you avoid waiting for then one after another?
+======================================================================================
+I would fetch them concurrently using Promise.all().
+
+Instead of:
+-----------
+
+const users = await getUsers();
+
+
+
+## You get a hydration mismatch warning. What would you check?
+===============================================================
+would check whether the server and client are generating different HTML.
+Common causes include:
+- Date.now()
+- new Date()
+- Math.random()
+- Browser-only APIs
+- Different conditional rendering
+- Data changing between server and client
+
+
+
+## Your Next.js website has a very large javascript bundle. What would you check?
+==================================================================================
+I would check:
+- Unnecessary Client Components
+- Large third-party libraries
+- Unused dependencies
+- Dynamic imports
+- Image optimization
+- Code splitting
+- Duplicate dependencies
+
+One important optimization is avoiding "use client" unnecessarily.
+
+
+
+##  You have 1,000 product pages. Each product needs a different title and description. How would you handle SEO?
+=================================================================================================================
+I would use dynamic metadata with generateMetadata.
+
+Conceptually:
+-------------
+export async function generateMetadata({ params }){
+
+   const product = await getProduct(params.id);
+
+   return{
+	title: product.name,
+	description: product.description	
+   };
+}
 
